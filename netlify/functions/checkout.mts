@@ -16,6 +16,7 @@ export default async (req: Request, context: Context) => {
 
   const issued = await issueLicence(res.body);
   if (!issued) return json({ error: "Your licence key is on its way by email." }, 404);
+  if ("blocked" in issued) return json({ error: "Sorry, the kit is only sold to UK buyers right now. We've refunded you in full. It can take 5 to 10 days to show on your statement.", final: true }, 403);
   await sendWelcomeOnce(issued);
   return json({ licenceKey: issued.licenceKey });
 };

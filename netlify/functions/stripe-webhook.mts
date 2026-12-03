@@ -21,7 +21,7 @@ export default async (req: Request, context: Context) => {
 
   if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
     const issued = await issueLicence(obj);
-    if (issued) await sendWelcomeOnce(issued);
+    if (issued && !("blocked" in issued)) await sendWelcomeOnce(issued);
     return json({ ok: true });
   }
 

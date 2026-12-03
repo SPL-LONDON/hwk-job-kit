@@ -68,10 +68,40 @@ export async function stripeGet(path: string) {
   return { ok: res.ok, status: res.status, body };
 }
 
+export async function stripePost(path: string, form: Record<string, string>, idempotencyKey?: string) {
+  const headers: Record<string, string> = {
+    Authorization: `Bearer ${env("STRIPE_SECRET_KEY")}`,
+    "Content-Type": "application/x-www-form-urlencoded",
+  };
+  if (idempotencyKey) headers["Idempotency-Key"] = idempotencyKey;
+  const res = await fetch(`https://api.stripe.com/v1${path}`, { method: "POST", headers, body: new URLSearchParams(form) });
+  let body: any = null;
+  try { body = await res.json(); } catch { /* empty */ }
+  return { ok: res.ok, status: res.status, body };
+}
+
+// We sell to UK buyers only (not VAT registered, so no overseas digital sales).
+// A paid order with a non-UK billing address is refunded in full and gets no key.
+export const SELL_COUNTRY = "GB";
+export function buyerCountry(session: any): string {
+  return String(session?.customer_details?.address?.country ?? "").toUpperCase();
+}
+export async function refundNonUk(session: any) {
+  const pi = typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id;
+  if (!pi) return false;
+  const res = await stripePost("/refunds", { payment_intent: pi, reason: "requested_by_customer", "metadata[why]": "non-UK buyer" }, `nonuk-${session.id}`);
+  return res.ok || res.body?.error?.code === "charge_already_refunded";
+}
+
 // Issues one licence per paid checkout session. Safe to call from the webhook
 // and the welcome page at the same time: only the first caller creates the key.
+// Returns { blocked: true } for a non-UK order (already refunded).
 export async function issueLicence(session: any) {
   if (!session?.id || session.payment_status !== "paid") return null;
+  if (buyerCountry(session) !== SELL_COUNTRY) {
+    await refundNonUk(session);
+    return { blocked: true as const };
+  }
   const store = customers();
   const claim = await store.setJSON(`chk/${session.id}`, { licenceKey: newLicenceKey() }, { onlyIfNew: true });
   const { licenceKey } = (await store.get(`chk/${session.id}`, { type: "json" })) as { licenceKey: string };
