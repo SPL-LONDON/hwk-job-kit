@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Your kit | HWK Job Coach</title>
+<script>if(!/\/$|\.html$/.test(location.pathname))location.replace(location.pathname+"/"+location.search+location.hash);</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wrap">
+  <span class="label">HWK JOB COACH · YOUR KIT</span>
+
+  <section id="locked">
+    <h1>Open your <span>kit.</span></h1>
+    <p class="muted">Enter the licence key from your welcome email.</p>
+    <form id="unlockForm" class="card">
+      <label for="key"><b>Licence key</b></label>
+      <input id="key" name="key" autocomplete="off" spellcheck="false" placeholder="HWK-XXXX-XXXX-XXXX-XXXX" required>
+      <button id="unlockBtn" type="submit">Open my kit</button>
+      <p id="err" class="err" role="alert"></p>
+    </form>
+    <p class="muted" style="margin-top:16px">Lost your key? Search your inbox for "HWK Job Coach", or email <a href="mailto:support@hwkholdings.com">support@hwkholdings.com</a>.</p>
+  </section>
+
+  <section id="kit" class="hidden">
+    <h1>Your kit is <span>ready.</span></h1>
+    <p class="muted" id="stampLine"></p>
+
+    <div class="card">
+      <div class="step"><div class="num">1</div><div style="flex:1">
+        <h2>Copy your Job Coach instructions</h2>
+        <p class="muted">This is your personal copy. It's what makes your AI a job coach.</p>
+        <button id="copyBtn" type="button">Copy instructions</button>
+        <span id="copied" class="ok" style="margin-left:10px" aria-live="polite"></span>
+        <details style="margin-top:10px"><summary>Show the instructions</summary><pre id="instructions"></pre></details>
+      </div></div>
+    </div>
+
+    <div class="card">
+      <div class="step"><div class="num">2</div><div style="flex:1">
+        <h2>Get the CV template</h2>
+        <p class="muted">Upload this to your Project with your CV. Your coach builds every CV from it.</p>
+        <div class="row" id="downloads"></div>
+        <p class="muted" style="margin-top:10px">Prefer Google Docs? <a id="gdocLink" href="#" target="_blank" rel="noopener">Make a copy of the Google Docs version</a>.</p>
+      </div></div>
+    </div>
+
+    <div class="card">
+      <div class="step"><div class="num">3</div><div style="flex:1">
+        <h2>Set up your coach (about 10 minutes)</h2>
+        <p><b>In Claude:</b> click Projects, then New project. Paste the instructions into "Instructions". Upload your CV and CV-template.docx to the project files. Type "hi".</p>
+        <p style="margin-top:8px"><b>In ChatGPT:</b> click Projects, then New project. Open the project settings, paste the instructions into "Instructions", and add your CV and CV-template.docx as files. Type "hi".</p>
+        <p class="muted" style="margin-top:8px">Turn on web search too, so your coach can open job links: click + under the message box.</p>
+      </div></div>
+    </div>
+
+    <div class="card">
+      <div class="step"><div class="num">4</div><div style="flex:1">
+        <h2>Make your tracker</h2>
+        <p class="muted">Your own copy in Google Sheets. It tells you when to chase each application.</p>
+        <a id="trackerLink" class="btn ghost" href="#" target="_blank" rel="noopener">Make my tracker</a>
+      </div></div>
+    </div>
+
+    <div class="card">
+      <h2>Guides</h2>
+      <div id="guides"></div>
+    </div>
+
+    <div class="card">
+      <h2>Video tutorials</h2>
+      <p class="muted">Three short walkthroughs land here soon. We'll email you when they're up.</p>
+    </div>
+
+    <p class="muted" style="margin-top:24px">Kit version <span id="ver"></span>. Updates appear on this page, so bookmark it.
+      <button id="signOut" type="button" class="btn ghost" style="margin-left:8px;padding:6px 14px;margin-top:0">Sign out on this device</button></p>
+  </section>
+
+  <footer>
+    HWK Job Coach is a product of HWK Holdings Ltd, registered in England and Wales, company number 15492985. 128 City Road, London, EC1V 2NX.
+    <a href="/jobs/terms">Terms</a> · <a href="/jobs/privacy">Privacy</a> · <a href="/jobs/refunds">Refunds</a> · <a href="mailto:support@hwkholdings.com">support@hwkholdings.com</a>
+  </footer>
+</main>
+<script src="kit.js"></script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Thanks for your order | HWK Job Coach</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wrap">
+  <span class="label">HWK JOB COACH · ORDER CONFIRMED</span>
+  <div id="welcomeBox">
+    <h1>Thank you. <span>Let's get you set up.</span></h1>
+    <p class="muted" id="welcomeMsg">Finding your order...</p>
+  </div>
+
+  <!-- The kit page markup, reused after the order is found -->
+  <section id="locked" class="hidden">
+    <form id="unlockForm" class="card">
+      <label for="key"><b>Licence key</b></label>
+      <input id="key" name="key" autocomplete="off" spellcheck="false" placeholder="HWK-XXXX-XXXX-XXXX-XXXX" required>
+      <button id="unlockBtn" type="submit">Open my kit</button>
+      <p id="err" class="err" role="alert"></p>
+    </form>
+  </section>
+  <section id="kit" class="hidden"></section>
+</main>
+<script>
+  window.HWK_WELCOME = true;
+  (function () {
+    var params = new URLSearchParams(location.search);
+    var id = params.get("session_id");
+    var msg = document.getElementById("welcomeMsg");
+    function goToKit(key) {
+      try { localStorage.setItem("hwkKitKey", key); } catch (e) {}
+      location.replace("./");
+    }
+    function manual(text) {
+      msg.textContent = text;
+      document.getElementById("locked").classList.remove("hidden");
+      document.getElementById("unlockForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var k = document.getElementById("key").value.trim();
+        if (k) goToKit(k);
+      });
+    }
+    if (!id) return manual("Your licence key is in your welcome email. Paste it below to open your kit.");
+    var tries = 0;
+    (function ask() {
+      tries++;
+      fetch("api/checkout", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ session_id: id }) })
+        .then(function (r) { return r.json().then(function (b) { return { ok: r.ok, status: r.status, b: b }; }); })
+        .then(function (res) {
+          if (res.ok && res.b.licenceKey) { msg.textContent = "Found it. Opening your kit..."; return goToKit(res.b.licenceKey); }
+          if (tries < 5 && (res.status === 404 || res.status === 409)) { msg.textContent = "Still processing your payment..."; return setTimeout(ask, 3000); }
+          manual((res.b && res.b.error) || "Your licence key is in your welcome email. Paste it below to open your kit.");
+        })
+        .catch(function () { manual("Your licence key is in your welcome email. Paste it below to open your kit."); });
+    })();
+  })();
+</script>
+</body>
+</html>

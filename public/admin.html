@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Kit admin</title><link rel="stylesheet" href="style.css"></head>
+<body><main class="wrap">
+<span class="label">HWK JOB COACH · SUPPORT</span>
+<h1>Licence <span>support</span></h1>
+<form id="f" class="card">
+<label for="token"><b>Admin token</b></label><input id="token" type="password" autocomplete="off">
+<label for="key" style="display:block;margin-top:12px"><b>Customer's licence key</b></label><input id="key" autocomplete="off" placeholder="HWK-XXXX-XXXX-XXXX-XXXX">
+<div class="row">
+<button type="button" data-a="lookup">Look up</button>
+<button type="button" data-a="reset-devices">Reset devices</button>
+<button type="button" data-a="resend-email">Resend welcome email</button>
+<button type="button" data-a="revoke" class="btn ghost">Switch off</button>
+<button type="button" data-a="restore" class="btn ghost">Switch back on</button>
+</div>
+<pre id="out">Results show here.</pre>
+</form></main>
+<script>
+document.querySelectorAll("[data-a]").forEach(function(b){b.addEventListener("click",function(){
+  var a=b.getAttribute("data-a");
+  if((a==="revoke")&&!confirm("Switch this licence off? The buyer loses access until you switch it back on.")) return;
+  document.getElementById("out").textContent="Working...";
+  fetch("api/admin",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({token:document.getElementById("token").value,key:document.getElementById("key").value,action:a})})
+  .then(function(r){return r.json()}).then(function(j){document.getElementById("out").textContent=JSON.stringify(j,null,2)})
+  .catch(function(){document.getElementById("out").textContent="Couldn't reach the server."});
+});});
+</script></body></html>
