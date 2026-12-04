@@ -14,6 +14,11 @@
 <button type="button" data-a="revoke" class="btn ghost">Switch off</button>
 <button type="button" data-a="restore" class="btn ghost">Switch back on</button>
 </div>
+<h2 style="margin-top:22px">Make a tester key</h2>
+<label for="gemail"><b>Tester's email</b></label><input id="gemail" type="email" autocomplete="off">
+<label for="gname" style="display:block;margin-top:12px"><b>Tester's name</b></label><input id="gname" autocomplete="off">
+<label style="display:block;margin-top:10px"><input id="gsend" type="checkbox" checked> Email them the key</label>
+<div class="row"><button type="button" data-a="gift">Make tester key</button></div>
 <pre id="out">Results show here.</pre>
 </form></main>
 <script>
@@ -21,7 +26,7 @@ document.querySelectorAll("[data-a]").forEach(function(b){b.addEventListener("cl
   var a=b.getAttribute("data-a");
   if((a==="revoke")&&!confirm("Switch this licence off? The buyer loses access until you switch it back on.")) return;
   document.getElementById("out").textContent="Working...";
-  fetch("api/admin",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({token:document.getElementById("token").value,key:document.getElementById("key").value,action:a})})
+  fetch("api/admin",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({token:document.getElementById("token").value,key:document.getElementById("key").value,action:a,email:document.getElementById("gemail").value,name:document.getElementById("gname").value,sendEmail:document.getElementById("gsend").checked})})
   .then(function(r){return r.json()}).then(function(j){document.getElementById("out").textContent=JSON.stringify(j,null,2)})
   .catch(function(){document.getElementById("out").textContent="Couldn't reach the server."});
 });});

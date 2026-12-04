@@ -1,5 +1,5 @@
 import type { Config, Context } from "@netlify/functions";
-import { env, getRecord, json, normaliseKey, putRecord, safeEqual, sha256 } from "../../lib/core.mts";
+import { env, getRecord, json, newLicenceKey, normaliseKey, putRecord, safeEqual, sha256, type CustomerRecord } from "../../lib/core.mts";
 import { sendWelcome } from "../../lib/email.mts";
 
 // Support tools for King, used from /admin.html with the ADMIN_TOKEN.
@@ -9,6 +9,20 @@ export default async (req: Request, context: Context) => {
   try { b = await req.json(); } catch { /* fall through */ }
   const token = env("ADMIN_TOKEN");
   if (!token || token.length < 24 || !safeEqual(String(b.token ?? ""), token)) return json({ error: "Not allowed." }, 401);
+
+  // Free tester key: own key, 3-device limit, fingerprinted copy, can be switched off any time.
+  if (b.action === "gift") {
+    const email = String(b.email ?? "").trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: "Enter the tester's email." }, 400);
+    const newKey = newLicenceKey();
+    const rec: CustomerRecord = {
+      email, name: String(b.name ?? "").trim(), sessionId: `gift-${Date.now()}`, amount: 0, currency: "gbp",
+      consent: "tester", createdAt: new Date().toISOString(), status: "active", instances: [],
+    };
+    await putRecord(sha256(newKey), rec);
+    const sent = b.sendEmail ? await sendWelcome(email, rec.name, newKey) : { ok: false };
+    return json({ ok: true, key: newKey, message: `Tester key: ${newKey}${sent.ok ? ` (emailed to ${email})` : ""}` });
+  }
 
   const key = normaliseKey(String(b.key ?? ""));
   const licHash = sha256(key);
