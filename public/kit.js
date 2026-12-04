@@ -69,22 +69,35 @@
     return ok;
   }
 
-  $("copyBtn").addEventListener("click", function () {
-    var btn = $("copyBtn"), msg = $("copied");
-    btn.disabled = true; msg.textContent = "Getting your copy...";
-    fetch("api/unlock", {
+  function fetchCopy() {
+    return fetch("api/unlock", {
       method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify({ key: store.get(KEY), instance_id: store.get(INST), want: "instructions" }),
-    }).then(function (r) { return r.json().then(function (b) { return { ok: r.ok, b: b }; }); })
-      .then(function (res) {
-        btn.disabled = false;
-        if (!res.ok) { msg.textContent = res.b.error || "Something went wrong. Try again."; return; }
-        var text = res.b.instructions;
-        var done = function () { msg.textContent = "Copied. Now paste it into your Project's instructions."; };
-        var fail = function () { msg.textContent = copyText(text) ? "Copied. Now paste it into your Project's instructions." : "Your browser blocked copying. Try Chrome, or email support@hwkholdings.com."; };
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fail); else fail();
-      })
-      .catch(function () { btn.disabled = false; msg.textContent = "We couldn't reach the server. Check your connection and try again."; });
+    }).then(function (r) { return r.json().then(function (b) {
+      if (!r.ok) throw new Error(b.error || "Something went wrong. Try again.");
+      return b.instructions;
+    }); });
+  }
+
+  $("copyBtn").addEventListener("click", function () {
+    var btn = $("copyBtn"), msg = $("copied");
+    var ok = function () { btn.disabled = false; msg.textContent = "Copied. Now paste it into your Project's instructions."; };
+    var bad = function (e) { btn.disabled = false; msg.textContent = (e && e.message) || "Copying didn't work. Click the button again."; };
+    btn.disabled = true; msg.textContent = "Getting your copy...";
+    var textP = fetchCopy();
+    // Start the clipboard write inside the click itself, so the browser keeps permission
+    // while the text arrives from the server. Works in Chrome, Edge and Safari.
+    if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+      var item = new ClipboardItem({ "text/plain": textP.then(function (t) { return new Blob([t], { type: "text/plain" }); }) });
+      navigator.clipboard.write([item]).then(ok, function () {
+        textP.then(function (t) { if (copyText(t)) ok(); else bad(new Error("Click the button once more to copy.")); }, bad);
+      });
+    } else {
+      textP.then(function (t) {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, function () { copyText(t) ? ok() : bad(); });
+        else copyText(t) ? ok() : bad();
+      }, bad);
+    }
   });
 
   $("signOut").addEventListener("click", function () { store.del(KEY); location.reload(); });

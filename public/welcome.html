@@ -15,6 +15,15 @@
     <p class="muted" id="welcomeMsg">Finding your order...</p>
   </div>
 
+  <section id="keyBox" class="card hidden">
+    <p class="small" style="margin:0 0 6px">YOUR LICENCE KEY</p>
+    <p id="keyText" style="font-family:monospace;font-size:28px;letter-spacing:2px;margin:0 0 14px;word-break:break-all"></p>
+    <button id="copyKey" type="button" class="btn ghost">Copy key</button>
+    <span id="keyCopied" class="small" style="margin-left:10px"></span>
+    <p style="margin:16px 0 6px">Save this key somewhere safe. We've also emailed it to you. You'll need it to open your kit on another phone or computer.</p>
+    <button id="openKit" type="button" style="margin-top:10px">Open my kit</button>
+  </section>
+
   <!-- The kit page markup, reused after the order is found -->
   <section id="locked" class="hidden">
     <form id="unlockForm" class="card">
@@ -36,6 +45,17 @@
       try { localStorage.setItem("hwkKitKey", key); } catch (e) {}
       location.replace("./");
     }
+    function showKey(key) {
+      msg.textContent = "Payment confirmed. Here's your licence key.";
+      try { localStorage.setItem("hwkKitKey", key); } catch (e) {}
+      document.getElementById("keyText").textContent = key;
+      document.getElementById("keyBox").classList.remove("hidden");
+      document.getElementById("copyKey").addEventListener("click", function () {
+        var done = function () { document.getElementById("keyCopied").textContent = "Copied."; };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(key).then(done, function () {}); 
+      });
+      document.getElementById("openKit").addEventListener("click", function () { goToKit(key); });
+    }
     function manual(text) {
       msg.textContent = text;
       document.getElementById("locked").classList.remove("hidden");
@@ -52,7 +72,7 @@
       fetch("api/checkout", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ session_id: id }) })
         .then(function (r) { return r.json().then(function (b) { return { ok: r.ok, status: r.status, b: b }; }); })
         .then(function (res) {
-          if (res.ok && res.b.licenceKey) { msg.textContent = "Found it. Opening your kit..."; return goToKit(res.b.licenceKey); }
+          if (res.ok && res.b.licenceKey) { return showKey(res.b.licenceKey); }
           if (tries < 5 && (res.status === 404 || res.status === 409)) { msg.textContent = "Still processing your payment..."; return setTimeout(ask, 3000); }
           manual((res.b && res.b.error) || "Your licence key is in your welcome email. Paste it below to open your kit.");
         })
