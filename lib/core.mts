@@ -45,6 +45,8 @@ export type CustomerRecord = {
   revokedReason?: string;
   instances: string[];
   welcomeSent?: boolean;
+  copies?: number[];
+  copyCount?: number;
 };
 
 // Verifies Stripe's webhook signature (header "stripe-signature": t=...,v1=...).

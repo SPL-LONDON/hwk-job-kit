@@ -6,13 +6,10 @@
     del: function (k) { try { localStorage.removeItem(k); } catch (e) {} },
   };
   var $ = function (id) { return document.getElementById(id); };
-  var instructionsText = "";
 
   function show(kit) {
     $("locked").classList.add("hidden");
     $("kit").classList.remove("hidden");
-    instructionsText = kit.instructions;
-    $("instructions").textContent = kit.instructions;
     $("stampLine").textContent = kit.email ? "Licensed to " + kit.email + ". This kit is for you only." : "This kit is for you only.";
     $("ver").textContent = kit.version;
 
@@ -62,11 +59,32 @@
   });
   $("key").addEventListener("input", function () { $("err").textContent = ""; });
 
+  function copyText(text) {
+    // Hidden textarea fallback for browsers without the clipboard API. It's removed straight away.
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    var ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+    return ok;
+  }
+
   $("copyBtn").addEventListener("click", function () {
-    var done = function () { $("copied").textContent = "Copied. Now paste it into your Project's instructions."; };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(instructionsText).then(done, function () { $("instructions").parentNode.open = true; });
-    } else { $("instructions").parentNode.open = true; }
+    var btn = $("copyBtn"), msg = $("copied");
+    btn.disabled = true; msg.textContent = "Getting your copy...";
+    fetch("api/unlock", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ key: store.get(KEY), instance_id: store.get(INST), want: "instructions" }),
+    }).then(function (r) { return r.json().then(function (b) { return { ok: r.ok, b: b }; }); })
+      .then(function (res) {
+        btn.disabled = false;
+        if (!res.ok) { msg.textContent = res.b.error || "Something went wrong. Try again."; return; }
+        var text = res.b.instructions;
+        var done = function () { msg.textContent = "Copied. Now paste it into your Project's instructions."; };
+        var fail = function () { msg.textContent = copyText(text) ? "Copied. Now paste it into your Project's instructions." : "Your browser blocked copying. Try Chrome, or email support@hwkholdings.com."; };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fail); else fail();
+      })
+      .catch(function () { btn.disabled = false; msg.textContent = "We couldn't reach the server. Check your connection and try again."; });
   });
 
   $("signOut").addEventListener("click", function () { store.del(KEY); location.reload(); });

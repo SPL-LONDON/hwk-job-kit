@@ -28,3 +28,4 @@ details summary{cursor:pointer;font-weight:700;padding:6px 0}
 .row{display:flex;flex-wrap:wrap;gap:10px}
 footer{margin-top:48px;font-size:13px;color:#7D88AA}
 img{max-width:100%;border-radius:12px;margin-top:12px}
+.small{font-size:15px;opacity:.75}
