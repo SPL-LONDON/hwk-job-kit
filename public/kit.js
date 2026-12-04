@@ -102,7 +102,7 @@
 
   document.querySelectorAll(".chap").forEach(function (b) {
     b.addEventListener("click", function () {
-      var v = $("tutClaude"); if (!v) return;
+      var v = $(b.getAttribute("data-v") || "tutClaude"); if (!v) return;
       v.currentTime = parseFloat(b.getAttribute("data-t")) || 0; v.play();
     });
   });
