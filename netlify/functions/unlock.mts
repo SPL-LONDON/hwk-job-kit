@@ -4,7 +4,7 @@ import { GUIDES, INSTRUCTIONS_BODY, KIT_VERSION } from "../../lib/content.mjs";
 
 const FILES: Record<string, string> = { "cv-template": "CV-template.docx" };
 const LINK_TTL_MS = 60 * 60 * 1000; // download links last an hour
-const COPY_LIMIT_PER_DAY = 10;
+const COPY_LIMIT_PER_DAY = 5;
 
 // The buyer's own copy: visible licence line plus a hidden fingerprint repeated through
 // the text, so even a partial copy can be traced back to the key (scripts/trace.mjs).
