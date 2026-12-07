@@ -14,7 +14,7 @@ function personalCopy(licHash: string, email: string) {
   const paras = INSTRUCTIONS_BODY.split("\n\n");
   const marks = new Set([0, 1, 2, 3, 4].map((i) => Math.floor((i * paras.length) / 5)));
   const body = paras.map((p, i) => (marks.has(i) ? fp + p : p)).join("\n\n");
-  return `${stamp}\n\n${body}\n\n(${stamp})`;
+  return `${stamp}\n\n${body}\n\n(Licensed copy, v${KIT_VERSION}. Please don't share it.)`;
 }
 
 // Checks a licence key and returns the buyer's personal kit.

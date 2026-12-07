@@ -2,7 +2,7 @@
 
 Read this before any edit to kit-files/job-coach-instructions.md.
 
-## 1. "Full overview" output (requested by King, 7 Dec 2026)
+## 1. "Full overview" output (requested by King, 7 Dec 2026). SHIPPED in v1.7, 7 Dec 2026: confirm on free ChatGPT and free Claude during the tester round
 When the buyer asks for an overview of a job, give one detailed, structured reply, modelled on King's own prep email
 (reference copy: notes/overview-reference.md):
 
@@ -23,3 +23,7 @@ Limits to check:
 - Free plans may cut off very long replies or hit message limits sooner. If so, split it: deliver sections 1 to 3 first,
   then offer "Show the outreach email and cover letter" and "Show the full ATS and gap analysis" as tap options.
 - Coloured chips aren't possible in chat; use the emoji markers above.
+
+
+## 2. Own CV design (shipped v1.7, 7 Dec 2026)
+Tailored CV keeps the buyer's own .docx design by default; CV-template.docx is the alternative ("Switch to the HWK design") and the fallback for PDF CVs. Check in the tester round that free plans edit a .docx in place without breaking layout.
