@@ -108,6 +108,7 @@
   });
 
   $("signOut").addEventListener("click", function () { store.del(KEY); location.reload(); });
+  $("notYou").addEventListener("click", function (e) { e.preventDefault(); store.del(KEY); location.reload(); });
 
   window.hwkUnlock = unlock;
   var saved = store.get(KEY);
