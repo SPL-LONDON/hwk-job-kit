@@ -9,7 +9,10 @@ export default async () => {
   for (const { key } of blobs) {
     const h = key.slice(5);
     const lead = await getLead(h);
-    if (!lead || !lead.consent || lead.unsub || lead.boughtAt || lead.step >= FOLLOW_UPS.length) continue;
+    if (!lead) continue;
+    // Keep sign-ups for 12 months at most (privacy policy).
+    if (Date.now() - Date.parse(lead.createdAt) > 365 * 864e5) { await growth().delete(key); continue; }
+    if (!lead.consent || lead.unsub || lead.boughtAt || lead.step >= FOLLOW_UPS.length) continue;
     const next = FOLLOW_UPS[lead.step];
     const ageDays = (Date.now() - Date.parse(lead.createdAt)) / 864e5;
     if (ageDays < next.day - 0.25) continue;
