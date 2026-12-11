@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Quick Job Check | HWK Job Coach</title>
+<meta name="description" content="Know in about a minute if a job is worth applying for. A free prompt for ChatGPT or Claude that scores any job against your CV.">
+<link rel="canonical" href="https://hwkholdings.com/try">
+<meta property="og:title" content="Free Quick Job Check">
+<meta property="og:description" content="Score any job against your CV in about a minute. Free, works in ChatGPT or Claude.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#EDEAE2;font-family:Arial,Helvetica,sans-serif;color:#1B2033;line-height:1.6}
+.wrap{max-width:640px;margin:0 auto;padding:28px 18px 60px}
+.top{font-size:13px;letter-spacing:2px;color:#5A6175}.top a{color:#5A6175;text-decoration:none}
+h1{font-size:34px;line-height:1.15;margin:18px 0 10px}.lead{font-size:18px;color:#3D4650;margin:0 0 22px}
+.card{background:#fff;border-radius:14px;padding:22px;margin:18px 0}
+ul{padding-left:20px;margin:8px 0}li{margin:6px 0}
+label{display:block;font-weight:bold;margin-bottom:6px}
+input[type=email]{width:100%;font-size:17px;padding:13px 14px;border:1px solid #C9C4B7;border-radius:10px}
+.tick{display:flex;gap:10px;align-items:flex-start;font-weight:normal;font-size:14px;margin:14px 0;color:#3D4650}.tick input{margin-top:4px;width:18px;height:18px}
+button{width:100%;background:#3D6BFF;color:#fff;border:0;border-radius:26px;padding:15px;font-size:17px;font-weight:bold;cursor:pointer}button[disabled]{opacity:.6}
+.small{font-size:13px;color:#5A6175}.err{color:#B42318;font-size:14px;margin-top:10px}
+.ok{background:#E9F5EE;border-radius:14px;padding:22px;display:none}
+.score{font-family:Menlo,Consolas,monospace;font-size:14px;background:#0B1120;color:#E6EAF5;border-radius:12px;padding:16px;white-space:pre-wrap}
+.tag{font-size:11px;letter-spacing:1px;color:#5A6175}.hp{position:absolute;left:-9999px}
+a{color:#2347C9}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="https://hwkholdings.com/jobs/">HWK JOB COACH</a></div>
+  <h1>Free Quick Job Check</h1>
+  <p class="lead">Know in about a minute if a job is worth applying for. It works in ChatGPT or Claude, free plans included.</p>
+
+  <div class="card">
+    <b>What you get</b>
+    <ul>
+      <li>A ready-made prompt, sent to your inbox</li>
+      <li>Paste it into ChatGPT or Claude with your CV and any job advert</li>
+      <li>You get a score out of 10, what you meet, your gaps, and whether to apply</li>
+    </ul>
+  </div>
+
+  <div class="card" id="formCard">
+    <form id="f" novalidate>
+      <label for="email">Your email</label>
+      <input type="email" id="email" autocomplete="email" placeholder="you@example.com" required>
+      <input class="hp" type="text" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label class="tick"><input type="checkbox" id="consent"> <span>Also send me 4 short job-hunting tips over the next 10 days. Unsubscribe any time.</span></label>
+      <button type="submit" id="go">Email me the Quick Job Check</button>
+      <div class="err" id="err" role="alert"></div>
+      <p class="small">We use your email to send the check and, if you tick the box, the tips. Nothing else. See our <a href="https://hwkholdings.com/jobs/privacy">privacy policy</a>.</p>
+    </form>
+  </div>
+  <div class="ok" id="ok">
+    <b style="font-size:18px">Check your inbox.</b>
+    <p>Your Quick Job Check is on its way from kit@mail.hwkholdings.com. If it's not there in a few minutes, look in spam or promotions.</p>
+  </div>
+
+  <div class="card">
+    <div class="tag">ILLUSTRATION</div>
+    <div class="score">Customer Service Advisor, Acme Energy
+🟠 7/10 WORTH A LOOK
+✓ 4 years in customer-facing roles
+✓ Complaint handling
+✓ Microsoft Office
+✗ No billing system named on your CV
+✗ Asks for weekend shifts
+Key skills on your CV: 6 of 10
+Next step: Check the shift pattern, then apply.</div>
+  </div>
+
+  <div class="card">
+    <b>Want the full version?</b>
+    <p style="margin:6px 0 0">HWK Job Coach writes your tailored CV as a Word file, the cover letter, an email to the hiring manager and your interview prep. £9.99, paid once. <a href="https://hwkholdings.com/jobs/">See HWK Job Coach</a></p>
+  </div>
+  <p class="small">HWK Holdings Ltd, registered in England and Wales, company number 15492985. 128 City Road, London, EC1V 2NX.</p>
+</div>
+<script>
+const f=document.getElementById('f'),err=document.getElementById('err'),go=document.getElementById('go');
+document.getElementById('email').addEventListener('input',()=>{err.textContent=''});
+f.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const email=document.getElementById('email').value.trim();
+  if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)){err.textContent='Please enter a real email address.';return}
+  go.disabled=true;go.textContent='Sending…';
+  try{
+    const r=await fetch('https://hwk-job-kit.netlify.app/api/try',{method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({email,consent:document.getElementById('consent').checked,website:document.getElementById('website').value})});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok||d.error){throw new Error(d.error||'Something went wrong. Please try again.')}
+    document.getElementById('formCard').style.display='none';document.getElementById('ok').style.display='block';
+  }catch(x){err.textContent=x.message;go.disabled=false;go.textContent='Email me the Quick Job Check'}
+});
+</script>
+</body>
+</html>

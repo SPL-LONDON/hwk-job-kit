@@ -47,6 +47,8 @@ export type CustomerRecord = {
   welcomeSent?: boolean;
   copies?: number[];
   copyCount?: number;
+  refCode?: string;      // this buyer's friend code, e.g. FRIEND-7KQ2M
+  referral?: string;     // promotion code id used on this order, if any
 };
 
 // Verifies Stripe's webhook signature (header "stripe-signature": t=...,v1=...).
@@ -122,7 +124,15 @@ export async function issueLicence(session: any) {
       status: "active",
       instances: [],
     };
+    const discount = Number(session.total_details?.amount_discount ?? 0);
+    const promo = session.discounts?.[0]?.promotion_code;
+    if (discount > 0 && promo) record.referral = typeof promo === "string" ? promo : promo.id;
     await store.setJSON(`lic/${licHash}`, record);
+    try {
+      const g = await import("./growth.mts");
+      await g.markLeadBought(record.email);
+      if (record.referral) await g.growth().set(`refsale/${g.day()}/${session.id}`, record.referral);
+    } catch (e) { console.error("growth hooks failed", e); }
     if (paymentIntent) await store.setJSON(`pi/${paymentIntent}`, { licHash });
   }
   const record = (await store.get(`lic/${licHash}`, { type: "json" })) as CustomerRecord | null;

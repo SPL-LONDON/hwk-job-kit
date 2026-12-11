@@ -23,7 +23,15 @@ export default async (req: Request) => {
     total[src] = (total[src] ?? 0) + 1;
     (byDay[day] ??= {})[src] = (byDay[day][src] ?? 0) + 1;
   }
-  return json({ since, days, total, byDay, botsIgnored: bots, allTime });
+  // Growth: taster sign-ups, friend-link clicks and friend-price sales per day.
+  const g = getStore({ name: "growth", consistency: "strong" });
+  const perDay = async (prefix: string) => {
+    const out: Record<string, number> = {}; let all = 0;
+    for (const { key } of (await g.list({ prefix })).blobs) { const d = key.split("/")[1]; all++; if (d >= since) out[d] = (out[d] ?? 0) + 1; }
+    return { byDay: out, allTime: all };
+  };
+  const [leads, refClicks, refSales] = await Promise.all([perDay("leadday/"), perDay("refclick/"), perDay("refsale/")]);
+  return json({ since, days, total, byDay, botsIgnored: bots, allTime, leads, refClicks, refSales });
 };
 
 export const config: Config = { path: "/api/clicks", method: "GET" };

@@ -3,3 +3,6 @@ node_modules
 .env
 *.env
 notes/
+public/guides/*/
+public/guides/index.html
+public/guides/sitemap.xml

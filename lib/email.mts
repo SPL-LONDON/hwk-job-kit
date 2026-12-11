@@ -2,7 +2,7 @@ import { env } from "./core.mts";
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
 
-export async function sendWelcome(to: string, name: string, licenceKey: string) {
+export async function sendWelcome(to: string, name: string, licenceKey: string, refCode?: string) {
   const apiKey = env("RESEND_API_KEY");
   if (!apiKey || !to) return { ok: false, reason: "missing key or recipient" };
   const kitUrl = env("KIT_URL", "https://hwkholdings.com/jobs/kit/");
@@ -25,6 +25,7 @@ export async function sendWelcome(to: string, name: string, licenceKey: string) 
 1. Open your kit and copy your Job Coach instructions.<br>
 2. Paste them into a new Claude or ChatGPT Project, and upload your CV and the CV template.<br>
 3. Say "hi".</p>
+${refCode ? `<p style="background:#F5F2EA;border-radius:10px;padding:14px 16px"><b>Know someone who's job hunting?</b><br>Send them your link and they get the kit for £4.99 instead of £9.99:<br><a href="https://hwkholdings.com/r/${refCode}" style="color:#2347C9;font-weight:bold">hwkholdings.com/r/${refCode}</a></p>` : ""}
 <p style="font-size:13px;color:#5A6175;border-top:1px solid #E6E2D8;padding-top:14px;margin-top:20px">
 At checkout you asked for immediate access to your kit and confirmed you understood that your 14-day right to cancel ends once access starts. Your rights if anything is faulty are in our <a href="https://hwkholdings.com/jobs/refunds" style="color:#2347C9">refund policy</a>.<br><br>
 Questions? Reply to this email or write to ${esc(support)}.<br>
@@ -39,7 +40,7 @@ Open your kit: ${kitUrl}
 Your licence key: ${licenceKey}
 
 Keep this email. The key works on up to 3 devices, and it's for you only.
-
+${refCode ? `\nKnow someone who's job hunting? Your link gets them the kit for £4.99 instead of £9.99: https://hwkholdings.com/r/${refCode}\n` : ""}
 At checkout you asked for immediate access to your kit and confirmed you understood that your 14-day right to cancel ends once access starts. Refund policy: https://hwkholdings.com/jobs/refunds
 
 Questions? ${support}
@@ -68,7 +69,11 @@ export async function sendWelcomeOnce(issued: { licenceKey: string; licHash: str
   const store = customers();
   const { modified } = await store.setJSON(`mail/${rec.sessionId}`, { at: new Date().toISOString() }, { onlyIfNew: true });
   if (!modified) return;
-  const sent = await sendWelcome(rec.email, rec.name, issued.licenceKey);
-  if (sent.ok) await putRecord(issued.licHash, { ...rec, welcomeSent: true });
+  let refCode = rec.refCode;
+  if (!refCode) {
+    try { const g = await import("./growth.mts"); refCode = (await g.createFriendCode(issued.licHash)) ?? undefined; } catch (e) { console.error("friend code", e); }
+  }
+  const sent = await sendWelcome(rec.email, rec.name, issued.licenceKey, refCode);
+  if (sent.ok) await putRecord(issued.licHash, { ...rec, welcomeSent: true, refCode });
   else { console.error("welcome email failed", sent); await store.delete(`mail/${rec.sessionId}`); }
 }
