@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free CV Score (UK): check your CV out of 100 | HWK Job Coach</title>
+<meta name="description" content="Free CV checker for UK job seekers. Get a score out of 100 and your 3 biggest fixes in seconds. Your CV never leaves your device. No sign-up.">
+<link rel="canonical" href="https://hwkholdings.com/score">
+<meta property="og:title" content="Free CV Score: what's your CV out of 100?">
+<meta property="og:description" content="Score your CV in seconds and get your 3 biggest fixes. Free, no sign-up, your CV never leaves your device.">
+<meta property="og:url" content="https://hwkholdings.com/score">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#EDEAE2;font-family:Arial,Helvetica,sans-serif;color:#1B2033;line-height:1.6}
+.wrap{max-width:760px;margin:0 auto;padding:26px 18px 60px}.top{font-size:13px;letter-spacing:2px;color:#5A6175}.top a{color:#5A6175;text-decoration:none}
+h1{font-size:36px;line-height:1.15;margin:16px 0 8px}.lead{font-size:18px;color:#3D4650;margin:0 0 14px}
+.trust{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}.trust span{background:#fff;border-radius:20px;padding:5px 12px;font-size:13px;color:#2C3550}
+.card{background:#fff;border-radius:14px;padding:22px;margin:16px 0}
+.drop{border:2px dashed #B9B3A3;border-radius:12px;padding:26px;text-align:center;cursor:pointer;display:block}.drop.on{border-color:#3D6BFF;background:#F2F5FF}
+.drop b{font-size:17px}.drop input{display:none}.fname{display:block;color:#5A6175;font-size:14px;margin-top:6px}
+details.pt{margin-top:14px}details.pt summary{cursor:pointer;color:#2347C9}
+textarea{width:100%;min-height:150px;font:inherit;font-size:14px;padding:12px;border:1px solid #C9C4B7;border-radius:10px;margin-top:8px}
+button,.btn{display:inline-block;background:#3D6BFF;color:#fff;border:0;border-radius:26px;padding:14px 24px;font-size:17px;font-weight:bold;cursor:pointer;text-decoration:none;text-align:center}
+#go{width:100%;margin-top:16px}button[disabled]{opacity:.6}.sec{background:#fff;color:#2347C9;border:1px solid #C9D2EE}
+.err{color:#B42318;font-size:14px;margin-top:10px}.small{font-size:13px;color:#5A6175}
+.friend{background:#FFF6D6;border-radius:12px;padding:12px 16px;font-weight:bold}
+.res-top{display:flex;gap:22px;align-items:center;flex-wrap:wrap}.ringw{position:relative;width:140px;height:140px;flex:none}
+.ringw svg{transform:rotate(-90deg)}.ringw .n{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ringw .n b{font-size:44px;line-height:1}.ringw .n span{font-size:13px;color:#5A6175}
+#band{font-size:26px;font-weight:bold}.bar{margin:9px 0}.bl{display:flex;justify-content:space-between;font-size:15px}.bt{background:#ECE8DE;border-radius:6px;height:10px}.bt i{display:block;height:10px;border-radius:6px;background:#3D6BFF}
+#fixes{padding-left:0;list-style:none}#fixes li{background:#F5F2EA;border-radius:10px;padding:12px 14px;margin:10px 0}.pts{font-size:12px;color:#1F7A4D;font-weight:bold}
+#detail h4{margin:16px 0 4px;display:flex;justify-content:space-between}#detail ul{list-style:none;padding:0;margin:0}#detail li{font-size:14px;padding:2px 0}#detail .ok{color:#1F5C3D}#detail .no{color:#8F1D14}
+canvas{max-width:100%;width:260px;border-radius:12px;display:block;margin:10px 0}
+.next{background:#0B1120;color:#F4F6FB}.next a{color:#BFD0FF}.next input[type=email]{width:100%;font-size:16px;padding:12px;border-radius:10px;border:0;margin:8px 0}
+.next .tick{display:flex;gap:8px;font-size:14px;color:#C9D2EE;margin:6px 0 12px}.next .err{color:#FF9C92}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px solid #E6E2D8;padding:8px;text-align:left;vertical-align:top}
+h2{font-size:24px;margin:30px 0 6px}a{color:#2347C9}.hp{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="https://hwkholdings.com/jobs/">HWK JOB COACH</a> · FREE CV SCORE</div>
+  <h1>What's your CV score?</h1>
+  <p class="lead">Get your CV scored out of 100 in seconds, with the three fixes that would help most. Built for UK job applications.</p>
+  <div class="trust"><span>✓ Free</span><span>✓ No sign-up</span><span>✓ Your CV never leaves your device</span></div>
+  <p class="friend" id="friend" hidden></p>
+
+  <div class="card">
+    <label class="drop" id="drop">
+      <b>Choose your CV</b><br><span class="small">Word (.docx), PDF or text file. Or drag it here.</span>
+      <input type="file" id="file" accept=".pdf,.docx,.txt">
+      <span class="fname" id="fname">No file chosen</span>
+    </label>
+    <details class="pt"><summary>Or paste your CV text</summary><textarea id="paste" placeholder="Paste your whole CV here"></textarea></details>
+    <button id="go">Score my CV</button>
+    <div class="err" id="err" role="alert"></div>
+    <p class="small">Your CV is read by this page in your own browser. It is never uploaded or stored. We only count that a score was run.</p>
+  </div>
+
+  <div id="result" hidden>
+    <div class="card">
+      <div class="res-top">
+        <div class="ringw"><svg width="140" height="140" viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#ECE8DE" stroke-width="12"/><circle id="ring" cx="60" cy="60" r="52" fill="none" stroke="#3D6BFF" stroke-width="12" stroke-linecap="round" style="transition:stroke-dashoffset .8s"/></svg>
+          <div class="n"><b id="num">0</b><span>out of 100</span></div></div>
+        <div><div id="band"></div><div class="small">0 to 49 needs work · 50 to 69 getting there · 70 to 84 strong · 85+ excellent</div></div>
+      </div>
+      <div id="bars" style="margin-top:14px"></div>
+    </div>
+    <div class="card">
+      <h3 style="margin:0">Your 3 biggest fixes</h3>
+      <ol id="fixes"></ol>
+      <details><summary style="cursor:pointer;color:#2347C9">See every check</summary><div id="detail"></div></details>
+    </div>
+    <div class="card next">
+      <h3 style="margin:0 0 4px">Next: is a job worth applying for?</h3>
+      <p style="margin:0">A good CV still needs to match the job. The free Quick Job Check scores any job against your CV in ChatGPT or Claude, and tells you whether to apply.</p>
+      <form id="qf" novalidate>
+        <input type="email" id="qemail" placeholder="you@example.com" autocomplete="email" aria-label="Your email">
+        <input class="hp" type="text" id="qhp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label class="tick"><input type="checkbox" id="qconsent"> <span>Also send me 4 short job-hunting tips over 10 days. Unsubscribe any time.</span></label>
+        <button type="submit" id="qgo">Email me the Quick Job Check</button>
+        <div class="err" id="qerr" role="alert"></div>
+        <p class="small" style="color:#9FB0E8">We use your email only to send the check and, if you tick the box, the tips. <a href="https://hwkholdings.com/jobs/privacy">Privacy policy</a>.</p>
+      </form>
+      <p id="qok" hidden><b>Check your inbox.</b> Your Quick Job Check is on its way from kit@mail.hwkholdings.com. If it's not there in a few minutes, look in spam.</p>
+      <p style="margin:14px 0 0">Want every CV fixed for you? <a href="https://hwkholdings.com/jobs/" data-ping="kit">HWK Job Coach</a> rewrites your CV for each job you pick, keeps your own design, and writes the cover letter too. £9.99, paid once.</p>
+    </div>
+    <div class="card">
+      <h3 style="margin:0">Share your score</h3>
+      <p class="small" style="margin:4px 0 0">The image shows your score only. No name, no contact details.</p>
+      <canvas id="card" width="1080" height="1080"></canvas>
+      <button class="sec" id="share">Share or save the image</button> <button class="sec" id="again">Score another CV</button>
+      <p class="small" id="shareMsg"></p>
+    </div>
+  </div>
+
+  <h2>What the CV score checks</h2>
+  <table>
+    <tr><th>Area</th><th>What we look for</th></tr>
+    <tr><td><b>Easy to read by software</b> (20)</td><td>Text that reads cleanly, one column, no tables, text boxes, photos or icons, and contact details in the main page.</td></tr>
+    <tr><td><b>Structure and length</b> (20)</td><td>A profile, experience, education and skills section, and a length of about one to two pages.</td></tr>
+    <tr><td><b>Contact details and dates</b> (20)</td><td>Email, phone, town, LinkedIn, dates for every job written the same way, newest job first.</td></tr>
+    <tr><td><b>Impact</b> (20)</td><td>Bullet points that start with what you did, numbers in at least a third of them, and some results, not only duties.</td></tr>
+    <tr><td><b>Writing</b> (20)</td><td>No overused phrases, short bullets, few "Responsible for" lines, and UK spelling.</td></tr>
+  </table>
+
+  <h2>A CV checklist for UK applications</h2>
+  <ul>
+    <li>Name, phone, email and town at the top, in the main page.</li>
+    <li>A two or three line profile that names the job you want.</li>
+    <li>Jobs newest first, each with dates and three to five bullet points for recent roles.</li>
+    <li>Numbers where they're true: customers, money, targets, team size.</li>
+    <li>A skills section that uses the job advert's wording where it's true.</li>
+    <li>One column, plain headings, no photo, no tables.</li>
+    <li>Two pages at most.</li>
+    <li>Saved as a Word file or PDF, whichever the advert asks for.</li>
+  </ul>
+
+  <h2>Common CV mistakes</h2>
+  <ol>
+    <li><b>Duties instead of results.</b> "Responsible for customer queries" says less than "Answered 40 customer calls a day with a 95% satisfaction score".</li>
+    <li><b>Fancy layouts.</b> Columns, tables and text boxes look good on screen but often get read out of order by application software.</li>
+    <li><b>One CV for every job.</b> The same CV sent everywhere misses the words each advert is looking for.</li>
+    <li><b>Claims without proof.</b> "Hard-working team player" is on thousands of CVs. An example is more convincing.</li>
+    <li><b>Too long.</b> Old jobs from 15 years ago can be one line each.</li>
+  </ol>
+
+  <h2>Questions</h2>
+  <p><b>Is it really free?</b><br>Yes. No account, no card and no email needed for the score.</p>
+  <p><b>Do you keep my CV?</b><br>No. The checks run in your browser, so your CV never reaches us. We only count that a score was run.</p>
+  <p><b>Is this an ATS checker?</b><br>It checks the things that commonly trip up applicant tracking systems, such as tables, columns and missing dates. Every employer's system is different, so no tool can promise how a specific one will read your CV.</p>
+  <p><b>What's a good score?</b><br>70 or more is strong. 85 or more is excellent. Use the three fixes to move up a band.</p>
+  <p><b>Which files work?</b><br>Word (.docx), PDF and plain text. Scanned PDFs and photos of a CV can't be read, so paste the text instead.</p>
+  <p><b>Does it check my CV against a job?</b><br>Not this tool. For that, use the free Quick Job Check above, or <a href="https://hwkholdings.com/jobs/">HWK Job Coach</a> to tailor your CV to each job.</p>
+  <p><b>More help?</b> Read our <a href="https://hwkholdings.com/guides/">job hunting guides</a>.</p>
+
+  <p class="small" style="margin-top:30px">HWK Job Coach is a product of HWK Holdings Ltd, registered in England and Wales, company number 15492985. 128 City Road, London, EC1V 2NX. <a href="https://hwkholdings.com/jobs/privacy">Privacy</a> · <a href="https://hwkholdings.com/jobs/terms">Terms</a></p>
+</div>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Is the CV score free?","acceptedAnswer":{"@type":"Answer","text":"Yes. No account, no card and no email needed for the score."}},
+{"@type":"Question","name":"Do you keep my CV?","acceptedAnswer":{"@type":"Answer","text":"No. The checks run in your browser, so your CV never reaches us."}},
+{"@type":"Question","name":"Is this an ATS checker?","acceptedAnswer":{"@type":"Answer","text":"It checks the things that commonly trip up applicant tracking systems, such as tables, columns and missing dates. Every employer's system is different, so no tool can promise how a specific one will read your CV."}},
+{"@type":"Question","name":"What is a good CV score?","acceptedAnswer":{"@type":"Answer","text":"70 or more is strong. 85 or more is excellent."}}]}</script>
+<script src="/score/score.js"></script>
+</body>
+</html>

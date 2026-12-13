@@ -31,7 +31,14 @@ export default async (req: Request) => {
     return { byDay: out, allTime: all };
   };
   const [leads, refClicks, refSales] = await Promise.all([perDay("leadday/"), perDay("refclick/"), perDay("refsale/")]);
-  return json({ since, days, total, byDay, botsIgnored: bots, allTime, leads, refClicks, refSales });
+  // CV score page events: score[event][source] within the window.
+  const score: Record<string, Record<string, number>> = {};
+  for (const { key } of (await g.list({ prefix: "ev/" })).blobs) {
+    const [, d, ev, s] = key.split("/");
+    if (d < since) continue;
+    (score[ev] ??= {})[s] = (score[ev][s] ?? 0) + 1;
+  }
+  return json({ since, days, total, byDay, botsIgnored: bots, allTime, leads, refClicks, refSales, score });
 };
 
 export const config: Config = { path: "/api/clicks", method: "GET" };
