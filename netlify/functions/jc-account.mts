@@ -2,7 +2,7 @@ import type { Config, Context } from "@netlify/functions";
 import { env, safeEqual } from "../../lib/core.mts";
 import {
   PASS_DAYS, PASS_PER_DAY, PASS_TOTAL, clearSession, creditsLeft, ensureUser, ehash, freeLeft, getUser, ipHash, jc, passActive,
-  putUser, readJson, reply, sessionCookie, sessionEh, spendToday, today, unsign, validEmail,
+  putUser, readJson, reply, sessionCookie, sessionEh, spendToday, today, unsign, validEmail, trialAvailable,
 } from "../../lib/jc.mts";
 import { createCheckout, recordOutcome, sendLoginLink } from "../../lib/jcflows.mts";
 import { layout, send } from "../../lib/jcmail.mts";
@@ -39,13 +39,13 @@ export default async (req: Request, ctx: Context) => {
       const u = eh ? await getUser(eh) : null;
       const s = await spendToday();
       const paused = s.gbp >= Number(env("JC_DAILY_CAP_GBP", "2"));
-      if (!u) return reply({ signedIn: false, paused });
+      if (!u) return reply({ signedIn: false, paused, trial: await trialAvailable(req, null) });
       const d = today();
       return reply({
         signedIn: true, paused, email: u.email,
         freeLeft: freeLeft(u), credits: creditsLeft(u), creditsExpire: u.creditsExpire ?? null,
         pass: passActive(u) ? { until: u.passUntil, left: Math.max(0, PASS_TOTAL - u.passUsed), todayLeft: Math.max(0, PASS_PER_DAY - (u.passDay?.d === d ? u.passDay.n : 0)) } : null,
-        consent: u.consent,
+        consent: u.consent, trial: await trialAvailable(req, u),
       });
     }
     if (what === "outcome") {

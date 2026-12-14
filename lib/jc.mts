@@ -50,6 +50,7 @@ export type JcUser = {
   sent?: { w2?: string; w4?: string };
   outcome?: { w2?: "yes" | "no"; w4?: "yes" | "no" };
   tester?: boolean;
+  trialUsed?: string;            // date the free first tailored application was used
   totals?: { scores: number; tailors: number };
 };
 
@@ -105,6 +106,37 @@ export function deviceId(req: Request) {
 export function ipHash(req: Request) {
   const ip = req.headers.get("x-nf-client-connection-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "0";
   return sha256(`${today()}|${ip}|${SECRET()}`).slice(0, 32); // changes daily, can't be turned back into an IP
+}
+
+// ---------- Free first tailored application ----------
+// One per person: tracked by device cookie, signed-in account and (per day) network, with its own small daily budget
+// so free use can never use up the whole site cap.
+export const TRIAL_DAILY_GBP = () => Number(env("JC_TRIAL_DAILY_GBP", "0.8"));
+export async function trialAvailable(req: Request, user: JcUser | null) {
+  if (user?.trialUsed) return false;
+  const d = cookies(req).jc_d;
+  if (d && (await jc().get(`trial/d/${d}`))) return false;
+  if (!user && !d) return false; // no device cookie yet: they need to run a free check first
+  return true;
+}
+export async function trialAllowedNow(req: Request) {
+  const ipKey = `trial/i/${today()}/${ipHash(req)}`;
+  if (Number((await jc().get(ipKey)) ?? 0) >= 2) return false;
+  const s = Number((await jc().get(`trialspend/${today()}`)) ?? 0);
+  return s < TRIAL_DAILY_GBP();
+}
+export async function markTrial(req: Request, eh: string | null, gbp: number) {
+  const d = cookies(req).jc_d;
+  if (d) await jc().set(`trial/d/${d}`, new Date().toISOString());
+  const ipKey = `trial/i/${today()}/${ipHash(req)}`;
+  await jc().set(ipKey, String(Number((await jc().get(ipKey)) ?? 0) + 1));
+  const sk = `trialspend/${today()}`;
+  await jc().set(sk, String(Number((await jc().get(sk)) ?? 0) + gbp));
+  if (eh) { const u = await getUser(eh); if (u) { u.trialUsed = new Date().toISOString(); await putUser(eh, u); } }
+}
+export async function addTrialSpend(gbp: number) {
+  const sk = `trialspend/${today()}`;
+  await jc().set(sk, String(Number((await jc().get(sk)) ?? 0) + gbp));
 }
 
 // ---------- Spend cap ----------

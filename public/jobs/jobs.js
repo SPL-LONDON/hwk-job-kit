@@ -81,7 +81,7 @@
     show("paused", !!me.paused);
     const a = $("acct");
     if (me.signedIn) {
-      const bits = [`${me.freeLeft} free check${me.freeLeft === 1 ? "" : "s"} left today`];
+      const bits = [`${me.freeLeft} free score${me.freeLeft === 1 ? "" : "s"} left today`];
       if (me.pass) bits.push(`pass: ${me.pass.left} left`);
       else if (me.credits) bits.push(`${me.credits} tailored left`);
       a.innerHTML = `${esc(me.email)}<br><span class="small">${bits.join(" · ")}</span>`;
@@ -93,11 +93,15 @@
     }
     offerState();
   }
-  function canTailor() { return me.signedIn && ((me.pass && me.pass.left > 0 && me.pass.todayLeft > 0) || me.credits > 0); }
+  function paidLeft() { return me.signedIn && ((me.pass && me.pass.left > 0 && me.pass.todayLeft > 0) || me.credits > 0); }
+  function canTailor() { return paidLeft() || !!me.trial; }
   function offerState() {
     const can = canTailor();
     show("haveCredits", can); show("buyBox", !can);
-    if (can) $("creditsNote").textContent = me.pass ? `Uses 1 of your pass (${me.pass.left} left, ${me.pass.todayLeft} today).` : `Uses 1 of your ${me.credits} tailored applications.`;
+    $("tailorGo").textContent = paidLeft() ? "Tailor my application" : "Tailor my application, free";
+    if (can) $("creditsNote").textContent = paidLeft() ? (me.pass ? `Uses 1 of your pass (${me.pass.left} left, ${me.pass.todayLeft} today).` : `Uses 1 of your ${me.credits} tailored applications.`) : "Your first tailored application is on us. No sign-up needed.";
+    show("buyNow", !paidLeft());
+    show("bnEmail", !me.signedIn); show("bnConsentL", !me.signedIn);
     if (me.signedIn && me.pass && me.pass.todayLeft === 0) $("creditsNote").textContent = "You've used today's 5 pass applications. More tomorrow.";
     show("buyEmail", !me.signedIn); show("buyConsentL", !me.signedIn);
   }
@@ -145,7 +149,7 @@
     $("checks").innerHTML = (r.key_skills || []).map((k) => `<li class="${k.status === "have" ? "have" : "missing"}">${esc(k.skill)}</li>`).join("");
     $("meets").innerHTML = (r.meets || []).map((m) => `<li><b>${esc(m.item)}</b><br>${esc(m.evidence)}</li>`).join("") || "<li>Nothing clear yet.</li>";
     $("gaps").innerHTML = (r.gaps || []).map((g) => `<li><b>${esc(g.item)}</b><br>${esc(g.tip)}</li>`).join("") || "<li>No big gaps.</li>";
-    $("leftNote").textContent = d.signedIn ? `${d.freeLeft} free check${d.freeLeft === 1 ? "" : "s"} left today.` : "Add your email below for 2 more free checks today.";
+    $("leftNote").textContent = d.signedIn ? `${d.freeLeft} free score${d.freeLeft === 1 ? "" : "s"} left today.` : "Add your email below for 2 more free scores today.";
     $("offerTitle").textContent = band === "r" ? "Still want to go for it? Get an application that makes the most of what you have." : "Want an application that fits this job?";
     show("emailRes", true); show("erOk", false); $("erForm").hidden = false;
     show("tailored", false);
@@ -168,7 +172,7 @@
       if (!r.ok) {
         show("tLoading", false);
         if (r.d.needLogin) { show("tailored", false); show("signin"); $("signin").scrollIntoView({ behavior: "smooth" }); return; }
-        if (r.d.needCredits) { show("tailored", false); me.credits = 0; me.pass = null; offerState(); $("offer").scrollIntoView({ behavior: "smooth" }); return; }
+        if (r.d.needCredits) { show("tailored", false); me.credits = 0; me.pass = null; me.trial = false; offerState(); $("buyErr").textContent = r.d.error || ""; $("offer").scrollIntoView({ behavior: "smooth" }); return; }
         show("packErr"); $("packErrMsg").textContent = r.d.error || "That didn't work. Please try again."; $("packRetry").onclick = tailor; return;
       }
       ticket = r.d.ticket; tailoredCv = r.d.cv;
@@ -218,19 +222,19 @@
   }
 
   // ---------- Buying ----------
-  async function buy(plan) {
-    $("buyErr").textContent = "";
-    const body = { plan, consent: $("buyConsent").checked };
+  async function buy(plan, emailId = "buyEmail", consentId = "buyConsent", errId = "buyErr") {
+    $(errId).textContent = "";
+    const body = { plan, consent: $(consentId).checked };
     if (!me.signedIn) {
-      const e = $("buyEmail").value.trim();
-      if (!okEmail(e)) { show("buyEmail"); $("buyEmail").focus(); $("buyErr").textContent = "Add your email first so we know where to send your applications."; return; }
+      const e = $(emailId).value.trim();
+      if (!okEmail(e)) { show(emailId); $(emailId).focus(); $(errId).textContent = "Add your email first so we know where to send your applications."; return; }
       body.email = e;
     }
     document.querySelectorAll(".plan").forEach((b) => b.disabled = true);
     try { sessionStorage.setItem("jc_last", JSON.stringify({ result: last?.result, job: last?.job, jobUrl: last?.jobUrl })); } catch (_) {}
     const r = await api("checkout", body);
     if (r.d.url) { ping("jc_checkout_" + plan); location.href = r.d.url; return; }
-    $("buyErr").textContent = r.d.error || "Payments aren't working right now. Please try again shortly.";
+    $(errId).textContent = r.d.error || "Payments aren't working right now. Please try again shortly.";
     document.querySelectorAll(".plan").forEach((b) => b.disabled = false);
   }
 
@@ -272,7 +276,7 @@
     $("again").addEventListener("click", () => { $("jobUrl").value = ""; $("jobPaste").value = ""; show("result", false); $("tool").scrollIntoView({ behavior: "smooth" }); $("jobUrl").focus(); });
     $("tailorGo").addEventListener("click", tailor);
     $("dlCv").addEventListener("click", downloadCv);
-    document.querySelectorAll(".plan").forEach((b) => b.addEventListener("click", () => buy(b.dataset.plan)));
+    document.querySelectorAll(".plan").forEach((b) => b.addEventListener("click", () => buy(b.dataset.plan, b.dataset.email, b.dataset.consent, b.dataset.err)));
     document.querySelectorAll(".copy").forEach((b) => b.addEventListener("click", () => { navigator.clipboard?.writeText($(b.dataset.copy).innerText); b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500); }));
     $("codeLink").addEventListener("click", (e) => { e.preventDefault(); if (!me.signedIn) { show("signin"); $("signin").scrollIntoView({ behavior: "smooth" }); $("siErr").textContent = "Sign in first, then add your code."; return; } $("codeForm").hidden = false; $("code").focus(); });
     $("codeForm").addEventListener("submit", async (e) => {

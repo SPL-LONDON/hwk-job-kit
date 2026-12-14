@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="/jobs/jobs.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"Is my CV stored?","acceptedAnswer":{"@type":"Answer","text":"No. Your CV is read in memory to give you a result, then thrown away. We never save it and it never goes into our logs. We keep your email (if you give it), your credits and how many checks you've used."}},
-{"@type":"Question","name":"Is the job check really free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Your first check needs nothing at all. Add your email and you get 3 free checks a day, every day."}},
+{"@type":"Question","name":"What's free?","acceptedAnswer":{"@type":"Answer","text":"Your first score and your first tailored application are free, with no sign-up. Add your email and you get 3 free scores a day, every day."}},
 {"@type":"Question","name":"Isn't this just ChatGPT?","acceptedAnswer":{"@type":"Answer","text":"It uses AI, but you don't have to write prompts, set anything up or check it hasn't made things up. It scores against the advert's real requirements, never invents experience and gives you a Word CV ready to send."}},
 {"@type":"Question","name":"What does it cost?","acceptedAnswer":{"@type":"Answer","text":"Checking jobs is free. Tailored applications are £4.99 for 10, or £7.99 for a 30-day pass with up to 45. One-off payments, no subscription."}}
 ]}</script>
@@ -28,8 +28,8 @@
 <main>
 <section class="hero">
   <h1>Paste a job. Know if it's worth applying. Get a CV that fits.</h1>
-  <p class="lead">On your phone, with nothing to set up. Your first check is free and needs no sign-up.</p>
-  <div class="trust"><span>✓ Free match score</span><span>✓ Your CV is never stored</span><span>✓ Built for UK jobs</span></div>
+  <p class="lead">On your phone, with nothing to set up. Your first check and your first tailored application are free, with no sign-up.</p>
+  <div class="trust"><span>✓ Free match score</span><span>✓ First tailored application free</span><span>✓ Your CV is never stored</span><span>✓ Built for UK jobs</span></div>
 </section>
 
 <section class="card tool" id="tool">
@@ -48,13 +48,27 @@
   <input class="hp" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
   <button id="go" class="big">Check my match, free</button>
   <div class="err" id="err" role="alert"></div>
-  <p class="small">Takes about 20 seconds. Your CV is read to give you a score, then thrown away. It's never saved.</p>
+  <p class="small">Your CV is read to give you a score, then thrown away. It's never saved.</p>
   <div class="paused" id="paused" hidden>Job Coach is very busy today and has paused. It'll be back tomorrow morning.</div>
 </section>
 
+<section class="card" id="buyNow">
+  <h2>Already know you want the full application?</h2>
+  <p>Each tailored application gives you a tailored CV (Word file), a cover letter, an email to the hiring manager and interview prep for one job.</p>
+  <div class="plans">
+    <button class="plan" data-plan="pack" data-email="bnEmail" data-consent="bnConsent" data-err="bnErr"><b>£4.99</b><span>10 tailored applications</span><em>Use any time in the next 12 months</em></button>
+    <button class="plan" data-plan="pass" data-email="bnEmail" data-consent="bnConsent" data-err="bnErr"><b>£7.99</b><span>30-day pass</span><em>Up to 45 applications, 5 a day</em></button>
+  </div>
+  <input type="email" id="bnEmail" placeholder="Your email (for your receipt and sign-in)" autocomplete="email">
+  <label class="tick" id="bnConsentL"><input type="checkbox" id="bnConsent"> Send me job-hunting tips and offers. Unsubscribe any time.</label>
+  <div class="err" id="bnErr"></div>
+  <p class="small">One-off payment by card through Stripe. No subscription. UK only. Not happy? We refund within 14 days if you haven't used any.</p>
+</section>
+
 <section id="needEmail" class="card dark" hidden>
-  <h2>Get 2 more free checks today</h2>
-  <p>Add your email and we'll send a sign-in link. No password. Checking stays free: 3 jobs a day, every day.</p>
+  <h2>Get 2 more free scores today</h2>
+  <p>Add your email and we'll send a sign-in link. No password. Scores stay free: 3 a day, every day.</p>
+  <p class="small">Want the tailored CV and the rest now? <a href="#buyNow">Buy a pack</a>.</p>
   <form id="neForm"><input type="email" id="neEmail" placeholder="you@example.com" required autocomplete="email">
   <label class="tick"><input type="checkbox" id="neConsent"> Send me job-hunting tips and offers. Unsubscribe any time.</label>
   <button id="neGo">Email me a sign-in link</button><div class="err" id="neErr"></div></form>
@@ -87,7 +101,7 @@
     <h3>Email me this result and my gaps</h3>
     <form id="erForm" class="inline"><input type="email" id="erEmail" placeholder="you@example.com" required autocomplete="email"><button id="erGo">Send</button></form>
     <label class="tick dark-t"><input type="checkbox" id="erConsent"> Send me job-hunting tips and offers. Unsubscribe any time.</label>
-    <div class="err" id="erErr"></div><p id="erOk" hidden>✓ Sent. Check your inbox. The email also signs you in for 2 more free checks today.</p>
+    <div class="err" id="erErr"></div><p id="erOk" hidden>✓ Sent. Check your inbox. The email also signs you in for 2 more free scores today.</p>
   </div>
 
   <div class="card offer" id="offer">
@@ -102,8 +116,8 @@
     <div id="haveCredits" hidden><button class="big" id="tailorGo">Tailor my application</button><p class="small" id="creditsNote"></p></div>
     <div id="buyBox">
       <div class="plans">
-        <button class="plan" data-plan="pack"><b>£4.99</b><span>10 tailored applications</span><em>Use any time in the next 12 months</em></button>
-        <button class="plan" data-plan="pass"><b>£7.99</b><span>30-day pass</span><em>Up to 45 applications, 5 a day</em></button>
+        <button class="plan" data-plan="pack" data-email="buyEmail" data-consent="buyConsent" data-err="buyErr"><b>£4.99</b><span>10 tailored applications</span><em>Use any time in the next 12 months</em></button>
+        <button class="plan" data-plan="pass" data-email="buyEmail" data-consent="buyConsent" data-err="buyErr"><b>£7.99</b><span>30-day pass</span><em>Up to 45 applications, 5 a day</em></button>
       </div>
       <input type="email" id="buyEmail" placeholder="Your email (for your receipt and sign-in)" autocomplete="email" hidden>
       <label class="tick" id="buyConsentL" hidden><input type="checkbox" id="buyConsent"> Send me job-hunting tips and offers. Unsubscribe any time.</label>
@@ -155,11 +169,11 @@
     <tr><th></th><th>Free</th><th>Tailored</th></tr>
     <tr><td>Match score out of 10</td><td>✓</td><td>✓</td></tr>
     <tr><td>Requirements checklist and gaps</td><td>✓</td><td>✓</td></tr>
-    <tr><td>Tailored CV (Word)</td><td></td><td>✓</td></tr>
-    <tr><td>Cover letter</td><td></td><td>✓</td></tr>
-    <tr><td>Hiring manager email</td><td></td><td>✓</td></tr>
-    <tr><td>Interview prep</td><td></td><td>✓</td></tr>
-    <tr><td>Price</td><td>3 checks a day, always free</td><td>£4.99 for 10, or £7.99 for a 30-day pass</td></tr>
+    <tr><td>Tailored CV (Word)</td><td>Your first one</td><td>✓</td></tr>
+    <tr><td>Cover letter</td><td>Your first one</td><td>✓</td></tr>
+    <tr><td>Hiring manager email</td><td>Your first one</td><td>✓</td></tr>
+    <tr><td>Interview prep</td><td>Your first one</td><td>✓</td></tr>
+    <tr><td>Price</td><td>Free: 1 tailored application, then 3 scores a day</td><td>£4.99 for 10, or £7.99 for a 30-day pass</td></tr>
   </table>
 
   <div id="compare" hidden>
@@ -170,7 +184,7 @@
 
   <h2>Questions</h2>
   <details><summary>Is my CV stored?</summary><p>No. Your CV is read in memory to give you a result, then thrown away. We never save it and it never goes into our logs. We keep your email (if you give it), your credits and how many checks you've used.</p></details>
-  <details><summary>Is the job check really free?</summary><p>Yes. Your first check needs nothing. Add your email and you get 3 free checks a day, every day.</p></details>
+  <details><summary>What's free?</summary><p>Your first score and your first tailored application are free, with no sign-up. Add your email and you get 3 free scores a day, every day. More tailored applications are £4.99 for 10, or £7.99 for a 30-day pass.</p></details>
   <details><summary>Isn't this just ChatGPT?</summary><p>It uses AI, but you don't have to write prompts, set anything up or check it hasn't made things up. It scores against the advert's actual requirements, never invents experience, marks any gaps for you to fill and gives you a Word CV ready to send.</p></details>
   <details><summary>Will it make things up on my CV?</summary><p>No. It only uses what's in your CV. Where a number or detail would help, it leaves a note in [square brackets] for you to fill in or delete.</p></details>
   <details><summary>Some job links don't work. Why?</summary><p>A few sites block tools like ours from reading their adverts. If that happens, open the advert, copy all the text and paste it in the box instead.</p></details>
