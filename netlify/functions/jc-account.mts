@@ -86,7 +86,7 @@ export default async (req: Request, ctx: Context) => {
       return reply(out);
     }
     if (what === "stats") {
-      if (!safeEqual(url.searchParams.get("t") ?? "", env("STATS_TOKEN"))) return reply({ error: "no" }, 403);
+      if (!safeEqual(url.searchParams.get("t") ?? url.searchParams.get("k") ?? "", env("STATS_TOKEN"))) return reply({ error: "no" }, 403);
       const days = Math.min(30, Number(url.searchParams.get("days") ?? 7));
       const out: any = { spend: {}, outcomes: {}, mail: {} };
       for (let i = 0; i < days; i++) {

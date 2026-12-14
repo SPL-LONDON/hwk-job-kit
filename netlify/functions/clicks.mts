@@ -6,7 +6,7 @@ import { env, json, safeEqual } from "../../lib/core.mts";
 export default async (req: Request) => {
   const u = new URL(req.url);
   const token = env("STATS_TOKEN");
-  if (!token || token.length < 24 || !safeEqual(u.searchParams.get("t") ?? "", token)) return json({ error: "Not allowed." }, 401);
+  if (!token || token.length < 24 || !safeEqual(u.searchParams.get("t") ?? u.searchParams.get("k") ?? "", token)) return json({ error: "Not allowed." }, 401);
   const days = Math.min(Math.max(parseInt(u.searchParams.get("days") ?? "7", 10) || 7, 1), 366);
   const since = new Date(Date.now() - (days - 1) * 864e5).toISOString().slice(0, 10);
 
