@@ -1,6 +1,7 @@
 import type { Config, Context } from "@netlify/functions";
 import { customers, env, getRecord, issueLicence, json, putRecord, verifyStripe } from "../../lib/core.mts";
 import { sendWelcomeOnce } from "../../lib/email.mts";
+import { applyPurchase, revokePurchase } from "../../lib/jcflows.mts";
 
 // Stripe calls this after a purchase, refund or dispute.
 export default async (req: Request, context: Context) => {
@@ -19,6 +20,13 @@ export default async (req: Request, context: Context) => {
   }
   const obj = event.data?.object ?? {};
 
+  if ((event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") && obj.metadata?.kind === "jc") {
+    await applyPurchase(obj); return json({ ok: true, jc: true });
+  }
+  if ((event.type === "charge.refunded" && obj.refunded === true) || event.type === "charge.dispute.created") {
+    const jpi = typeof obj.payment_intent === "string" ? obj.payment_intent : obj.payment_intent?.id;
+    if (jpi && await revokePurchase(jpi)) return json({ ok: true, jc: "revoked" });
+  }
   if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
     const issued = await issueLicence(obj);
     if (issued && !("blocked" in issued)) await sendWelcomeOnce(issued);

@@ -1,6 +1,7 @@
 import { randomInt } from "node:crypto";
 import { getStore } from "@netlify/blobs";
 import { env, hmac, sha256, stripePost } from "./core.mts";
+import { SIG_HTML, SIG_TEXT } from "./jcmail.mts";
 
 // Growth features added 11 Dec 2026: free taster email list, follow-up emails, referral codes.
 // Store "growth" keys:
@@ -95,10 +96,10 @@ ${pre ? `<div style="display:none;max-height:0;overflow:hidden">${esc(pre)}</div
 <div style="background:#fff;border-radius:0 0 14px 14px;padding:24px;font-size:15px;line-height:1.6">
 ${paras.map(p).join("\n")}
 <p style="font-size:12px;color:#5A6175;border-top:1px solid #E6E2D8;padding-top:14px;margin-top:20px">
-${unsub ? `You're getting this because you asked for the free Quick Job Check. <a href="${unsub}" style="color:#2347C9">Unsubscribe</a> any time.<br><br>` : ""}${esc(FOOT_TEXT)}</p>
+${unsub ? `You're getting this because you asked for the free Quick Job Check. <a href="${unsub}" style="color:#2347C9">Unsubscribe</a> any time.<br><br>` : ""}</p>${SIG_HTML}
 </div></div></body></html>`;
   const text = paras.map((s) => s.startsWith("[button]") ? s.slice(8).split("|").join(": ") : s.replace(/^```\n?|```$/g, "").replace(/\*\*/g, "")).join("\n\n")
-    + `\n\n${unsub ? `Unsubscribe: ${unsub}\n` : ""}${FOOT_TEXT}`;
+    + `\n\n${unsub ? `Unsubscribe: ${unsub}` : ""}${SIG_TEXT}`;
   return { html, text };
 }
 

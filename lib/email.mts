@@ -1,4 +1,5 @@
 import { env } from "./core.mts";
+import { SIG_HTML, SIG_TEXT } from "./jcmail.mts";
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
 
@@ -28,8 +29,7 @@ export async function sendWelcome(to: string, name: string, licenceKey: string, 
 ${refCode ? `<p style="background:#F5F2EA;border-radius:10px;padding:14px 16px"><b>Know someone who's job hunting?</b><br>Send them your link and they get the kit for £4.99 instead of £9.99:<br><a href="https://hwkholdings.com/r/${refCode}" style="color:#2347C9;font-weight:bold">hwkholdings.com/r/${refCode}</a></p>` : ""}
 <p style="font-size:13px;color:#5A6175;border-top:1px solid #E6E2D8;padding-top:14px;margin-top:20px">
 At checkout you asked for immediate access to your kit and confirmed you understood that your 14-day right to cancel ends once access starts. Your rights if anything is faulty are in our <a href="https://hwkholdings.com/jobs/refunds" style="color:#2347C9">refund policy</a>.<br><br>
-Questions? Reply to this email or write to ${esc(support)}.<br>
-HWK Job Coach is a product of HWK Holdings Ltd, registered in England and Wales, company number 15492985. 128 City Road, London, EC1V 2NX.</p>
+Questions? Reply to this email or write to ${esc(support)}.</p>${SIG_HTML}
 </div></div></body></html>`;
 
   const text = `${hello.replace(/&amp;/g, "&")}
@@ -43,8 +43,7 @@ Keep this email. The key works on up to 3 devices, and it's for you only.
 ${refCode ? `\nKnow someone who's job hunting? Your link gets them the kit for £4.99 instead of £9.99: https://hwkholdings.com/r/${refCode}\n` : ""}
 At checkout you asked for immediate access to your kit and confirmed you understood that your 14-day right to cancel ends once access starts. Refund policy: https://hwkholdings.com/jobs/refunds
 
-Questions? ${support}
-HWK Holdings Ltd, company number 15492985, 128 City Road, London, EC1V 2NX.`;
+Questions? ${support}${SIG_TEXT}`;
 
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",

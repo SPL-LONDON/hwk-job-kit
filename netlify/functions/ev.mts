@@ -2,7 +2,7 @@ import type { Config } from "@netlify/functions";
 import { day, growth } from "../../lib/growth.mts";
 
 // Anonymous counters for the free CV score page: view, run, share, taster, kit. No personal data.
-const EVENTS = new Set(["view", "run", "share", "taster", "kit"]);
+const EVENTS = new Set(["view", "run", "share", "taster", "kit", "jc_view", "jc_score", "jc_email", "jc_tailor", "jc_checkout_pack", "jc_checkout_pass"]);
 const GIF = Uint8Array.from(atob("R0lGODlhAQABAAAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=="), (c) => c.charCodeAt(0));
 
 export default async (req: Request) => {
