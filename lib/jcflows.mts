@@ -1,7 +1,7 @@
 // Account, purchase and follow-up helpers for the hosted Job Coach.
 import { stripePost, buyerCountry, refundNonUk } from "./core.mts";
 import {
-  CREDIT_DAYS, PACK_CREDITS, PASS_DAYS, PRICE_PACK, PRICE_PASS, SITE, ensureUser, ehash, getUser, jc, putUser, sign, unsign,
+  count, CREDIT_DAYS, PACK_CREDITS, PASS_DAYS, PRICE_PACK, PRICE_PASS, SITE, ensureUser, ehash, getUser, jc, putUser, sign, unsign,
 } from "./jc.mts";
 import { layout, send } from "./jcmail.mts";
 
@@ -34,6 +34,7 @@ export async function createCheckout(eh: string, email: string, plan: "pack" | "
     success_url: `${SITE()}/jobs/?paid=1`,
     cancel_url: `${SITE()}/jobs/?cancelled=1`,
   });
+  if (res.ok) await count("checkout_open");
   return res.ok ? (res.body.url as string) : null;
 }
 
@@ -66,6 +67,8 @@ export async function applyPurchase(session: any) {
     user.creditsExpire = new Date(now + CREDIT_DAYS * 864e5).toISOString();
   }
   await putUser(eh, user);
+  await count(plan === "pass" ? "purchase_pass" : "purchase_pack");
+  await count("revenue_pence", Number(session.amount_total) || (plan === "pass" ? 799 : 499));
   const pi = typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id;
   if (pi) await jc().setJSON(`pi/${pi}`, { eh, plan });
   const link = `${SITE()}/api/jc/verify?t=${encodeURIComponent(sign({ eh, k: "login", n: "/jobs/", x: now + 7 * 864e5 }))}`;
@@ -83,6 +86,7 @@ export async function applyPurchase(session: any) {
 export async function revokePurchase(pi: string) {
   const rec = (await jc().get(`pi/${pi}`, { type: "json" })) as { eh: string; plan: string } | null;
   if (!rec) return false;
+  await count("refund");
   const u = await getUser(rec.eh);
   if (!u) return true;
   if (rec.plan === "pass") { u.passUntil = new Date().toISOString(); }

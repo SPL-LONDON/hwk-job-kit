@@ -1,7 +1,7 @@
 import type { Config } from "@netlify/functions";
 import {
   ANON_IP_PER_DAY, ANON_PER_DAY, CV_WORDS, JOB_WORDS, MODEL_SCORE, PausedError, addSpend, canSpend, claude, deviceId,
-  fetchJob, freeLeft, getUser, ipHash, jc, putUser, readJson, reply, sessionEh, today, trimWords,
+  fetchJob, freeLeft, getUser, ipHash, count, jc, putUser, readJson, reply, sessionEh, today, trimWords,
 } from "../../lib/jc.mts";
 import { SCORE_SYSTEM, SCORE_TOOL } from "../../lib/jcprompts.mts";
 
@@ -48,6 +48,7 @@ export default async (req: Request) => {
     return reply({ error: "Scoring didn't work this time. Please try again in a minute." }, 502, [dev.set]);
   }
   await addSpend(r.gbp, "score");
+  await count(user ? "free_score_signed_in" : "free_score_anon");
 
   if (user && eh) {
     user.freeDay = { d, n: (user.freeDay?.d === d ? user.freeDay.n : 0) + 1 };

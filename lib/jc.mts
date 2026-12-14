@@ -21,7 +21,7 @@ const GBP_PER_USD = 0.76; // a little above the real rate (about 0.75), so we ne
 export const DAILY_CAP_GBP = () => Number(env("JC_DAILY_CAP_GBP", "2"));
 export const FREE_PER_DAY = 3;          // free scores per signed-in person per day
 export const ANON_PER_DAY = 1;          // free scores before an email is needed
-export const ANON_IP_PER_DAY = 3;       // backstop per network, so clearing cookies doesn't give unlimited scores
+export const ANON_IP_PER_DAY = 1;       // per network: incognito or cleared cookies can't get another free score
 export const PACK_CREDITS = 10;
 export const CREDIT_DAYS = 365;
 export const PASS_DAYS = 30, PASS_TOTAL = 45, PASS_PER_DAY = 5;
@@ -65,6 +65,7 @@ export async function ensureUser(email: string, consent = false) {
   }
   const user: JcUser = { email: email.trim().toLowerCase(), createdAt: new Date().toISOString(), consent, credits: 0, passUsed: 0, totals: { scores: 0, tailors: 0 } };
   await putUser(eh, user);
+  await count("signup");
   return { eh, user };
 }
 
@@ -107,6 +108,17 @@ export function ipHash(req: Request) {
   const ip = req.headers.get("x-nf-client-connection-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "0";
   return sha256(`${today()}|${ip}|${SECRET()}`).slice(0, 32); // changes daily, can't be turned back into an IP
 }
+// Same idea, but the code changes monthly. Used to allow one free tailored application per network per month.
+export function ipHashMonth(req: Request) {
+  const ip = req.headers.get("x-nf-client-connection-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "0";
+  return sha256(`${today().slice(0, 7)}|${ip}|${SECRET()}`).slice(0, 32);
+}
+
+// ---------- Daily counts for reports (numbers only, nothing personal) ----------
+export async function count(name: string, by = 1) {
+  const k = `cnt/${today()}/${name}`;
+  try { await jc().set(k, String(Number((await jc().get(k)) ?? 0) + by)); } catch { /* never block */ }
+}
 
 // ---------- Free first tailored application ----------
 // One per person: tracked by device cookie, signed-in account and (per day) network, with its own small daily budget
@@ -120,16 +132,15 @@ export async function trialAvailable(req: Request, user: JcUser | null) {
   return true;
 }
 export async function trialAllowedNow(req: Request) {
-  const ipKey = `trial/i/${today()}/${ipHash(req)}`;
-  if (Number((await jc().get(ipKey)) ?? 0) >= 2) return false;
+  if (await jc().get(`trial/m/${ipHashMonth(req)}`)) return false;
   const s = Number((await jc().get(`trialspend/${today()}`)) ?? 0);
   return s < TRIAL_DAILY_GBP();
 }
 export async function markTrial(req: Request, eh: string | null, gbp: number) {
   const d = cookies(req).jc_d;
   if (d) await jc().set(`trial/d/${d}`, new Date().toISOString());
-  const ipKey = `trial/i/${today()}/${ipHash(req)}`;
-  await jc().set(ipKey, String(Number((await jc().get(ipKey)) ?? 0) + 1));
+  await jc().set(`trial/m/${ipHashMonth(req)}`, "1");
+  await count("free_tailor");
   const sk = `trialspend/${today()}`;
   await jc().set(sk, String(Number((await jc().get(sk)) ?? 0) + gbp));
   if (eh) { const u = await getUser(eh); if (u) { u.trialUsed = new Date().toISOString(); await putUser(eh, u); } }

@@ -1,7 +1,7 @@
 import type { Config, Context } from "@netlify/functions";
 import { env, safeEqual } from "../../lib/core.mts";
 import {
-  PASS_DAYS, PASS_PER_DAY, PASS_TOTAL, clearSession, creditsLeft, ensureUser, ehash, freeLeft, getUser, ipHash, jc, passActive,
+  PASS_DAYS, PASS_PER_DAY, PASS_TOTAL, clearSession, count, creditsLeft, ensureUser, ehash, freeLeft, getUser, ipHash, jc, passActive,
   putUser, readJson, reply, sessionCookie, sessionEh, spendToday, today, unsign, validEmail, trialAvailable,
 } from "../../lib/jc.mts";
 import { createCheckout, recordOutcome, sendLoginLink } from "../../lib/jcflows.mts";
@@ -54,13 +54,6 @@ export default async (req: Request, ctx: Context) => {
       return t.a === "yes"
         ? page("Brilliant, well done!", "Thanks for letting us know. Good luck with the interview.")
         : page("Thanks for telling us", "Keep going. Scoring each job before you apply helps you spend your time on the ones that fit.");
-    }
-    if (what === "ipcheck") {
-      if (!safeEqual(url.searchParams.get("k") ?? "", env("STATS_TOKEN"))) return reply({ error: "no" }, 403);
-      const mask = (v: string | null) => v ? v.split(",").map((x) => x.trim().replace(/\.\d+$/, ".x").replace(/:[0-9a-f]+$/i, ":x")).join(", ") : null;
-      const h: Record<string, string | null> = {};
-      for (const k of ["x-nf-client-connection-ip", "x-forwarded-for", "x-real-ip", "client-ip", "x-nf-request-id", "x-forwarded-host", "host"]) h[k] = k.includes("ip") || k.includes("for") ? mask(req.headers.get(k)) : req.headers.get(k);
-      return reply({ headers: h, ctxIp: mask((ctx as any).ip ?? null) });
     }
     if (what === "health") {
       // Tiny live check that the API key works. ?k=STATS_TOKEN
@@ -200,6 +193,7 @@ export default async (req: Request, ctx: Context) => {
     const email = String(b.email ?? "").trim().toLowerCase();
     if (!validEmail(email)) return reply({ error: "Please check your email address." }, 400);
     if (!(await throttle(`wl-ip-${ip}`, 10))) return reply({ error: "Too many tries today." }, 429);
+    if (!(await jc().get(`wait/${ehash(email)}`))) await count("waitlist");
     await jc().setJSON(`wait/${ehash(email)}`, { email, at: new Date().toISOString(), list: String(b.list ?? "weekly").slice(0, 20) });
     return reply({ ok: true });
   }
@@ -225,5 +219,5 @@ export default async (req: Request, ctx: Context) => {
 };
 
 export const config: Config = {
-  path: ["/api/jc/ipcheck", "/api/jc/health", "/api/jc/verify", "/api/jc/me", "/api/jc/outcome", "/api/jc/stats", "/api/jc/logout", "/api/jc/login", "/api/jc/result-email", "/api/jc/checkout", "/api/jc/redeem", "/api/jc/waitlist", "/api/jc/consent", "/api/jc/delete"],
+  path: ["/api/jc/health", "/api/jc/verify", "/api/jc/me", "/api/jc/outcome", "/api/jc/stats", "/api/jc/logout", "/api/jc/login", "/api/jc/result-email", "/api/jc/checkout", "/api/jc/redeem", "/api/jc/waitlist", "/api/jc/consent", "/api/jc/delete"],
 };

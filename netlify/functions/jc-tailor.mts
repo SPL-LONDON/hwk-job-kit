@@ -2,7 +2,7 @@ import type { Config } from "@netlify/functions";
 import { sha256 } from "../../lib/core.mts";
 import {
   CV_WORDS, JOB_WORDS, MODEL_TAILOR, PASS_PER_DAY, PASS_TOTAL, addSpend, canSpend, claude, creditsLeft, getUser, passActive,
-  putUser, readJson, reply, sessionEh, sign, today, trimWords, unsign, type JcUser, trialAvailable, trialAllowedNow, markTrial, addTrialSpend, cookies,
+  putUser, readJson, reply, sessionEh, count, sign, today, trimWords, unsign, type JcUser, trialAvailable, trialAllowedNow, markTrial, addTrialSpend, cookies,
 } from "../../lib/jc.mts";
 import { CV_TOOL, PACK_TOOL, TAILOR_SYSTEM, TASK_CV, TASK_PACK, docsBlock } from "../../lib/jcprompts.mts";
 
@@ -63,7 +63,7 @@ export default async (req: Request) => {
     how = user ? charge(user) : null;
     if (!how) {
       if (await trialAvailable(req, user)) {
-        if (!(await trialAllowedNow(req))) return reply({ needCredits: true, error: "Free tailored applications are very popular today. Buy a pack, or come back tomorrow for your free one." }, 402);
+        if (!(await trialAllowedNow(req))) return reply({ needCredits: true, error: "The free tailored application has already been used on this connection. You can buy a pack below." }, 402);
         how = "trial";
       } else return reply({ needCredits: true, error: eh ? "You've no tailored applications left." : "You've used your free tailored application." }, 402);
     }
@@ -78,6 +78,7 @@ export default async (req: Request) => {
       const u2 = (await getUser(eh))!;
       u2.firstUse ??= new Date().toISOString();
       u2.totals = { scores: u2.totals?.scores ?? 0, tailors: (u2.totals?.tailors ?? 0) + 1 };
+      if (how !== "trial") await count("paid_tailor");
       await putUser(eh, u2);
     }
     const ticket = reuse ? b.ticket : sign({ eh: who, h, x: Date.now() + 30 * 60e3, trial: how === "trial" });

@@ -38,7 +38,28 @@ export default async (req: Request) => {
     if (d < since) continue;
     (score[ev] ??= {})[s] = (score[ev][s] ?? 0) + 1;
   }
-  return json({ since, days, total, byDay, botsIgnored: bots, allTime, leads, refClicks, refSales, score });
+  // Hosted Job Coach daily counts (numbers only). jobCoach.byDay[day][name] and jobCoach.total[name].
+  // Names: free_checks, signups, free_tailors, paid_tailors, checkout_opens, purchases_pack, purchases_pass, revenue_gbp, refunds, waitlist, ai_spend_gbp
+  const jcs = getStore({ name: "jc", consistency: "strong" });
+  const MAP: Record<string, string> = { signup: "signups", free_tailor: "free_tailors", paid_tailor: "paid_tailors", checkout_open: "checkout_opens", purchase_pack: "purchases_pack", purchase_pass: "purchases_pass", refund: "refunds", waitlist: "waitlist" };
+  const jcDay: Record<string, Record<string, number>> = {};
+  const jcTotal: Record<string, number> = {};
+  const add = (d: string, k: string, v: number) => { (jcDay[d] ??= {})[k] = Math.round(((jcDay[d][k] ?? 0) + v) * 100) / 100; jcTotal[k] = Math.round(((jcTotal[k] ?? 0) + v) * 100) / 100; };
+  for (const { key } of (await jcs.list({ prefix: "cnt/" })).blobs) {
+    const [, d, name] = key.split("/");
+    if (d < since) continue;
+    const v = Number(await jcs.get(key)) || 0;
+    if (name.startsWith("free_score")) add(d, "free_checks", v);
+    else if (name === "revenue_pence") add(d, "revenue_gbp", v / 100);
+    else if (MAP[name]) add(d, MAP[name], v);
+  }
+  for (let i = 0; i < days; i++) {
+    const d = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10);
+    const sp: any = await jcs.get(`spend/${d}`, { type: "json" });
+    if (sp?.gbp) add(d, "ai_spend_gbp", sp.gbp);
+  }
+  const jobCoach = { byDay: jcDay, total: jcTotal, note: "Counts start 14 Dec 2026. Free checks and sign-ups are counted by the Job Coach site itself." };
+  return json({ since, days, total, byDay, botsIgnored: bots, allTime, leads, refClicks, refSales, score, jobCoach });
 };
 
 export const config: Config = { path: "/api/clicks", method: "GET" };
