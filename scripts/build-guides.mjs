@@ -24,7 +24,7 @@ const head = (title, desc, url) => `<!doctype html><html lang="en-GB"><head><met
 <title>${esc(title)} | HWK Job Coach</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${url}">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><style>${css}</style></head>`;
 const cta = `<div class="cta"><b style="font-size:19px">Check any job against your CV in a minute</b><p style="margin:6px 0 0">The free Quick Job Check scores a job out of 10 and tells you whether to apply. It works in ChatGPT or Claude.</p>
-<a class="b" href="https://hwkholdings.com/try">Get the free Quick Job Check</a><a class="l" href="https://hwkholdings.com/jobs/">Or see the full HWK Job Coach, £9.99</a></div>`;
+<a class="b" href="https://hwkholdings.com/jobs/">Check a job free</a><a class="l" href="https://hwkholdings.com/try">Or get the Quick Job Check prompt by email</a></div>`;
 const foot = `<p class="foot">HWK Job Coach is a product of HWK Holdings Ltd, registered in England and Wales, company number 15492985.</p>`;
 
 const pages = [];
