@@ -143,8 +143,10 @@ export async function claude(opts: { model: string; system: string; blocks: any[
     headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
     body: JSON.stringify({
       model: opts.model, max_tokens: opts.maxTokens, system: opts.system,
-      tools: opts.tools, tool_choice: { type: "tool", name: opts.tool },
-      messages: [{ role: "user", content: opts.blocks }],
+      tools: opts.tools,
+      // Haiku can be forced to use the tool. Sonnet 5.5 refuses forced tool use, so it gets "auto" and a clear instruction.
+      tool_choice: opts.model === MODEL_SCORE ? { type: "tool", name: opts.tool } : { type: "auto" },
+      messages: [{ role: "user", content: opts.model === MODEL_SCORE ? opts.blocks : [...opts.blocks, { type: "text", text: `Answer only by calling the ${opts.tool} tool.` }] }],
     }),
     signal: AbortSignal.timeout(opts.timeoutMs ?? 50000),
   });
@@ -162,7 +164,7 @@ export async function claude(opts: { model: string; system: string; blocks: any[
   const u = data.usage ?? {};
   const [pi, po, pw, pr] = PRICE[opts.model];
   const usd = ((u.input_tokens ?? 0) * pi + (u.output_tokens ?? 0) * po + (u.cache_creation_input_tokens ?? 0) * pw + (u.cache_read_input_tokens ?? 0) * pr) / 1e6;
-  const out = (data.content ?? []).find((c: any) => c.type === "tool_use")?.input;
+  const out = (data.content ?? []).find((c: any) => c.type === "tool_use" && c.name === opts.tool)?.input;
   if (!out) throw new Error("no tool output");
   return { out, gbp: usd * GBP_PER_USD, truncated: data.stop_reason === "max_tokens" };
 }

@@ -65,6 +65,17 @@ export default async (req: Request, ctx: Context) => {
         try { const r = await claude({ model: m, system: "Reply with the tool.", blocks: [{ type: "text", text: "ok?" }], tools: [tool], tool: "ok", maxTokens: 20 }); out[m] = { ok: true, gbp: r.gbp }; }
         catch (e: any) { out[m] = { ok: false, error: String(e?.message ?? e).slice(0, 200) }; }
       }
+      if (url.searchParams.get("full")) {
+        const P = await import("../../lib/jcprompts.mts");
+        const cv = "Sam Taylor, Leeds, sam@example.com. Profile: customer service advisor, 3 years. Experience: Customer Service Advisor, Brightline Energy, 2022 to present. Handled 60 calls a day, billing queries, complaints, logged cases in Salesforce, trained 4 new starters. Retail Assistant, Boots, 2019 to 2022, tills, stock, customer queries. Education: BTEC Business, Leeds College. ".repeat(3);
+        const job = "Customer Service Advisor, Acme Energy, Leeds, £24,500. You will answer customer calls and emails about bills, payments and meter readings, resolve complaints, use our CRM, hit quality targets and support colleagues. You need contact centre experience, good IT skills, and a calm manner. Nice to have: energy sector experience, Salesforce.";
+        const t0 = Date.now();
+        try { const r = await claude({ model: MODEL_TAILOR, system: P.TAILOR_SYSTEM, tools: [P.CV_TOOL, P.PACK_TOOL], tool: "tailored_cv", maxTokens: 1800, blocks: [P.docsBlock(cv, job), { type: "text", text: P.TASK_CV }] }); out.cv = { ok: true, ms: Date.now() - t0, gbp: r.gbp, headline: r.out.headline, truncated: r.truncated }; }
+        catch (e: any) { out.cv = { ok: false, ms: Date.now() - t0, error: String(e?.message ?? e).slice(0, 300) }; }
+        const t1 = Date.now();
+        try { const r = await claude({ model: MODEL_TAILOR, system: P.TAILOR_SYSTEM, tools: [P.CV_TOOL, P.PACK_TOOL], tool: "application_pack", maxTokens: 1900, blocks: [P.docsBlock(cv, job), { type: "text", text: P.TASK_PACK }] }); out.pack = { ok: true, ms: Date.now() - t1, gbp: r.gbp, questions: r.out.interview?.length, truncated: r.truncated }; }
+        catch (e: any) { out.pack = { ok: false, ms: Date.now() - t1, error: String(e?.message ?? e).slice(0, 300) }; }
+      }
       return reply(out);
     }
     if (what === "stats") {
