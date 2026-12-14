@@ -38,9 +38,9 @@ export default async (req: Request) => {
   if (b.part === "pack") {
     const t = unsign<Ticket>(b.ticket);
     if (!t || t.eh !== eh || t.h !== h) return reply({ error: "That tailoring session has expired. Start the tailoring again (it won't use another credit within 30 minutes of the first)." }, 403);
-    if (!(await canSpend(0.03))) return reply({ paused: true, error: "Job Coach has paused for today. Your CV is ready; the rest will work tomorrow." }, 503);
+    if (!(await canSpend(0.04))) return reply({ paused: true, error: "Job Coach has paused for today. Your CV is ready; the rest will work tomorrow." }, 503);
     try {
-      const r = await claude({ model: MODEL_TAILOR, system: TAILOR_SYSTEM, tools: [CV_TOOL, PACK_TOOL], tool: "application_pack", maxTokens: 1900, blocks: [docsBlock(cv.text, job.text), { type: "text", text: TASK_PACK + hint }] });
+      const r = await claude({ model: MODEL_TAILOR, system: TAILOR_SYSTEM, tools: [CV_TOOL, PACK_TOOL], tool: "application_pack", maxTokens: 2800, blocks: [docsBlock(cv.text, job.text), { type: "text", text: TASK_PACK + hint }] });
       await addSpend(r.gbp, "part");
       return reply({ pack: r.out });
     } catch (e: any) {
@@ -59,10 +59,10 @@ export default async (req: Request) => {
     how = charge(user);
     if (!how) return reply({ needCredits: true, error: "You've no tailored applications left." }, 402);
   }
-  if (!(await canSpend(0.035))) { if (how) refund(user, how); return reply({ paused: true, error: "Job Coach is very busy today and has paused. It'll be back tomorrow morning. Nothing was used." }, 503); }
+  if (!(await canSpend(0.04))) { if (how) refund(user, how); return reply({ paused: true, error: "Job Coach is very busy today and has paused. It'll be back tomorrow morning. Nothing was used." }, 503); }
   if (how) await putUser(eh, user);
   try {
-    const r = await claude({ model: MODEL_TAILOR, system: TAILOR_SYSTEM, tools: [CV_TOOL, PACK_TOOL], tool: "tailored_cv", maxTokens: 1800, blocks: [docsBlock(cv.text, job.text), { type: "text", text: TASK_CV + hint }] });
+    const r = await claude({ model: MODEL_TAILOR, system: TAILOR_SYSTEM, tools: [CV_TOOL, PACK_TOOL], tool: "tailored_cv", maxTokens: 2600, blocks: [docsBlock(cv.text, job.text), { type: "text", text: TASK_CV + hint }] });
     await addSpend(r.gbp, reuse ? "part" : "tailor");
     if (!reuse) {
       const u2 = (await getUser(eh))!;
