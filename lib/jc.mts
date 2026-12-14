@@ -124,7 +124,9 @@ export async function count(name: string, by = 1) {
 // One per person: tracked by device cookie, signed-in account and (per day) network, with its own small daily budget
 // so free use can never use up the whole site cap.
 export const TRIAL_DAILY_GBP = () => Number(env("JC_TRIAL_DAILY_GBP", "0.8"));
+export const TRIAL_ON = false; // free first tailored application: switched off by Chris, 14 Dec 2026
 export async function trialAvailable(req: Request, user: JcUser | null) {
+  if (!TRIAL_ON) return false;
   if (user?.trialUsed) return false;
   const d = cookies(req).jc_d;
   if (d && (await jc().get(`trial/d/${d}`))) return false;

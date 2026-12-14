@@ -12,8 +12,6 @@ HWK Job Coach is a product of HWK Holdings Ltd, a company registered in England 
 
 **Free job check.** You add your CV and a job advert. Job Coach gives you a match score out of 10, a checklist of the advert's main requirements, what your CV already shows and the gaps. Your first score needs no sign-up. With an email sign-in you get 3 free scores a day.
 
-**Your first tailored application is free.** One per person, no sign-up needed. We may withdraw the free one if it is misused, for example by clearing cookies to get more.
-
 **Tailored applications (paid).** For one job, Job Coach writes a tailored CV (as a Word file), a cover letter, an email to the hiring manager and interview prep. One tailored application means all four for one job.
 
 To keep the service fair and running, we limit how much text we read: about 1,500 words of a CV and 1,200 words of an advert.
