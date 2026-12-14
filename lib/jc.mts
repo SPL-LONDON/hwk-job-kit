@@ -152,7 +152,11 @@ export async function claude(opts: { model: string; system: string; blocks: any[
   if (!res.ok) {
     const msg = String(data?.error?.message ?? res.status).slice(0, 200);
     if (res.status === 401 || res.status === 403) await alertOnce(`apikey-${today()}`, `HWK Job Coach: the Claude API key was refused (${res.status}). Check ANTHROPIC_API_KEY in Netlify.`);
-    if (/credit balance|spend limit|billing/i.test(msg)) await alertOnce(`billing-${today()}`, `HWK Job Coach: the Claude account refused a request (${msg}). Check credit and the monthly limit in the Claude Console.`);
+    if (/credit|balance|spend|limit|billing|usage|quota|payment/i.test(msg) && res.status !== 429 && res.status !== 529)
+      await alertOnce(`billing-${today()}`, `HWK Job Coach is DOWN: the Claude account refused a request, most likely out of credit or the $85 monthly limit was hit (${res.status}: ${msg}). Top up or raise the limit at platform.claude.com.`);
+    // Any other repeated failure (outage, bad model name, etc.): one alert after 5 failures in a day.
+    const fk = `fail/${today()}`; const fn = Number((await jc().get(fk)) ?? 0) + 1; await jc().set(fk, String(fn));
+    if (fn >= 5) await alertOnce(`fail-${today()}`, `HWK Job Coach: ${fn} AI requests failed today. Latest: ${res.status} ${msg}`);
     throw new Error(`claude ${res.status}: ${msg}`);
   }
   const u = data.usage ?? {};

@@ -55,6 +55,18 @@ export default async (req: Request, ctx: Context) => {
         ? page("Brilliant, well done!", "Thanks for letting us know. Good luck with the interview.")
         : page("Thanks for telling us", "Keep going. Scoring each job before you apply helps you spend your time on the ones that fit.");
     }
+    if (what === "health") {
+      // Tiny live check that the API key works. ?k=STATS_TOKEN
+      if (!safeEqual(url.searchParams.get("k") ?? "", env("STATS_TOKEN"))) return reply({ error: "no" }, 403);
+      const { claude, MODEL_SCORE, MODEL_TAILOR } = await import("../../lib/jc.mts");
+      const tool = { name: "ok", description: "Say ok", input_schema: { type: "object", properties: { ok: { type: "boolean" } }, required: ["ok"] } };
+      const out: any = {};
+      for (const m of [MODEL_SCORE, MODEL_TAILOR]) {
+        try { const r = await claude({ model: m, system: "Reply with the tool.", blocks: [{ type: "text", text: "ok?" }], tools: [tool], tool: "ok", maxTokens: 20 }); out[m] = { ok: true, gbp: r.gbp }; }
+        catch (e: any) { out[m] = { ok: false, error: String(e?.message ?? e).slice(0, 200) }; }
+      }
+      return reply(out);
+    }
     if (what === "stats") {
       if (!safeEqual(url.searchParams.get("t") ?? "", env("STATS_TOKEN"))) return reply({ error: "no" }, 403);
       const days = Math.min(30, Number(url.searchParams.get("days") ?? 7));
@@ -188,5 +200,5 @@ export default async (req: Request, ctx: Context) => {
 };
 
 export const config: Config = {
-  path: ["/api/jc/verify", "/api/jc/me", "/api/jc/outcome", "/api/jc/stats", "/api/jc/logout", "/api/jc/login", "/api/jc/result-email", "/api/jc/checkout", "/api/jc/redeem", "/api/jc/waitlist", "/api/jc/consent", "/api/jc/delete"],
+  path: ["/api/jc/health", "/api/jc/verify", "/api/jc/me", "/api/jc/outcome", "/api/jc/stats", "/api/jc/logout", "/api/jc/login", "/api/jc/result-email", "/api/jc/checkout", "/api/jc/redeem", "/api/jc/waitlist", "/api/jc/consent", "/api/jc/delete"],
 };

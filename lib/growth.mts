@@ -127,8 +127,8 @@ export function tasterEmail(unsub?: string) {
       "**How to use it**\n1. Open ChatGPT or Claude. The free plan is fine.\n2. Copy everything in the box below and paste it into a new chat.\n3. Paste your CV, then paste a job advert. Messy copied text is fine.",
       "```" + QUICK_CHECK_PROMPT + "```",
       "Tip: check five jobs, then put your effort into the two with the best scores.",
-      "Want the full version? HWK Job Coach writes the tailored CV as a Word file, the cover letter, an email to the hiring manager and your interview prep, all from the same job. £9.99, paid once.",
-      "[button]See HWK Job Coach|https://hwkholdings.com/jobs/",
+      "Want it done for you? HWK Job Coach checks any job against your CV for free, on your phone. If a job fits, it can write the tailored CV, cover letter, hiring manager email and interview prep too.",
+      "[button]Try the free job check|https://hwkholdings.com/jobs/",
     ], unsub, "Paste it into ChatGPT or Claude, then paste your CV and a job."),
   };
 }
@@ -155,12 +155,12 @@ export const FOLLOW_UPS: { day: number; subject: string; title: string; paras: s
     ],
   },
   {
-    day: 7, subject: "Everything the full Job Coach does", title: "What the full Job Coach does",
+    day: 7, subject: "Job Coach is now free to try", title: "Job Coach, now on your phone",
     paras: [
-      "The Quick Job Check tells you whether to apply. The full HWK Job Coach then helps you apply well, for each job you pick:",
-      "✓ A tailored CV as a Word file, in your own CV's design\n✓ A short cover letter\n✓ An email to the hiring manager, and how to find them\n✓ Interview prep: the questions you're likely to get and how to answer from your CV\n✓ A full overview of each job, with gaps and red flags",
-      "It works in your own ChatGPT or Claude, so your CV stays in your account. It's £9.99, paid once, with free updates for 12 months. Sales are open to UK buyers.",
-      "[button]Get HWK Job Coach for £9.99|https://hwkholdings.com/jobs/",
+      "HWK Job Coach now runs on our website, so there's nothing to set up. Checking a job is free, 3 a day. For the jobs that fit, it writes:",
+      "✓ A tailored CV as a Word file\n✓ A short cover letter\n✓ An email to the hiring manager, and how to find them\n✓ Interview prep: the questions you're likely to get and how to answer from your CV",
+      "Your CV is never stored. Tailored applications are £4.99 for 10, or £7.99 for a 30-day pass. No subscription.",
+      "[button]Check a job free|https://hwkholdings.com/jobs/",
     ],
   },
   {
@@ -168,8 +168,8 @@ export const FOLLOW_UPS: { day: number; subject: string; title: string; paras: s
     paras: [
       "This is my last email about the Job Coach, so I'll keep it short.",
       "Keep using your Quick Job Check. It's yours to keep, and it works on any job you find.",
-      "If you want help with the CV, cover letter and interview prep for the jobs that score well, HWK Job Coach is here: £9.99, paid once.",
-      "[button]See HWK Job Coach|https://hwkholdings.com/jobs/",
+      "If you'd rather not copy prompts around, the free job check on our website does the same check in one tap, and can write the application for jobs that score well.",
+      "[button]Try the free job check|https://hwkholdings.com/jobs/",
       "Good luck with the search.",
     ],
   },
