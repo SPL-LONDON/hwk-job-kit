@@ -28,7 +28,7 @@ export const PASS_DAYS = 30, PASS_TOTAL = 45, PASS_PER_DAY = 5;
 export const CV_WORDS = 1500, JOB_WORDS = 1200;
 export const PRICE_PACK = "price_1UmQxGRDldAxo82C5CI7aJOR";
 export const PRICE_PASS = "price_1UmQxHRDldAxo82CZmR6lJRB";
-export const SITE = () => env("JC_SITE", "https://hwk-job-kit.netlify.app");
+export const SITE = () => env("JC_SITE", "https://hwkholdings.com");
 
 export const today = () => new Date().toISOString().slice(0, 10);
 export const ehash = (email: string) => sha256(email.trim().toLowerCase());
