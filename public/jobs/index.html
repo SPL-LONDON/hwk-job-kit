@@ -28,7 +28,7 @@
 <main>
 <section class="hero">
   <h1>Paste a job. Know if it's worth applying. Get a CV that fits.</h1>
-  <p class="lead">On your phone, with nothing to set up. Your first check is free and needs no sign-up.</p>
+  <p class="lead">Free to check. No sign-up for your first one.</p>
   <div class="trust"><span>✓ Free match score</span><span>✓ Your CV is never stored</span><span>✓ Built for UK jobs</span></div>
 </section>
 
@@ -53,64 +53,6 @@
 </section>
 
 <div class="note" id="codeBanner" hidden></div>
-<section class="card" id="sample">
-  <h2>What you get for each job</h2>
-  <p>One tailored application gives you all four of these for one job. This example uses a made-up CV and a customer service advisor advert.</p>
-  <div class="tabs" role="tablist">
-    <button class="tab on" role="tab" data-tab="sCv">Tailored CV</button>
-    <button class="tab" role="tab" data-tab="sCover">Cover letter</button>
-    <button class="tab" role="tab" data-tab="sEmail">Hiring manager email</button>
-    <button class="tab" role="tab" data-tab="sPrep">Interview prep</button>
-  </div>
-  <div class="pane" id="sCv">
-    <p class="small">Same person, same experience. The tailored version leads with what this advert asks for, in the advert's own words. You download it as a Word file.</p>
-    <img src="/jobs/sample-tailored-cv.jpg" alt="Example: a generic CV next to the same CV tailored by Job Coach for a customer service advisor job. The tailored version matches 9 of the advert's 10 requirements, up from a score of 6." width="1200" height="902" loading="lazy" style="width:100%;height:auto;border-radius:12px">
-  </div>
-  <div class="pane" id="sCover" hidden>
-    <div class="copyBox">Dear Hiring Manager,
-
-I'd like to apply for the Customer Service Advisor role at Acme Energy. For the last three years I've handled billing, payment and meter reading queries for an energy supplier, so I know the questions your customers ask and how to sort them out first time.
-
-At Brightline Energy I take around 60 calls a day and meet my quality targets. I log every case in Salesforce, handle complaints through to the end, and have helped train four new starters on billing queries.
-
-I'd welcome the chance to talk about how I could help your team. Thank you for your time.
-
-Sam Taylor</div>
-    <p class="small">Under 200 words, built only from what's on the CV.</p>
-  </div>
-  <div class="pane" id="sEmail" hidden>
-    <p><b>Who to contact:</b> the Customer Service Team Leader or Contact Centre Manager at Acme Energy.</p>
-    <p class="small">How to find them: search LinkedIn for "Acme Energy team leader Leeds" and look for someone who manages advisors.</p>
-    <div class="copyBox"><b>Subject:</b> Customer Service Advisor application
-
-Hi [ADD: name],
-
-I've just applied for the Customer Service Advisor role. I've spent three years on billing and meter reading queries at another energy supplier, taking around 60 calls a day on Salesforce.
-
-Would you be open to a 10-minute chat about what makes someone do well in your team?
-
-Thanks,
-Sam Taylor</div>
-  </div>
-  <div class="pane" id="sPrep" hidden>
-    <div class="iq"><b>1. Tell me about a time you dealt with an upset customer.</b><div class="why">Why they ask: the advert asks for a calm manner and complaints handling.</div><div>Use a billing complaint from Brightline. Say what the customer was upset about, how you stayed calm and explained the bill, and how it ended. Add the result: [ADD: did they stay with the company, or did the complaint close first time?]</div></div>
-    <div class="iq"><b>2. How do you keep on top of a busy call queue?</b><div class="why">Why they ask: the job is high volume with quality targets.</div><div>Talk about taking around 60 calls a day while meeting quality targets, and logging every case in Salesforce so nothing gets lost.</div></div>
-    <p class="small">You get 5 questions like these for each job, plus 2 good questions to ask them at the end.</p>
-  </div>
-</section>
-
-<section class="card" id="buyNow">
-  <h2>Already know you want the full application?</h2>
-  <p>Each tailored application gives you a tailored CV (Word file), a cover letter, an email to the hiring manager and interview prep for one job.</p>
-  <div class="plans">
-    <button class="plan" data-plan="pack" data-email="bnEmail" data-consent="bnConsent" data-err="bnErr"><b>£4.99</b><span>10 tailored applications</span><em>Use any time in the next 12 months</em></button>
-    <button class="plan" data-plan="pass" data-email="bnEmail" data-consent="bnConsent" data-err="bnErr"><b>£7.99</b><span>30-day pass</span><em>Up to 45 applications, 5 a day</em></button>
-  </div>
-  <input type="email" id="bnEmail" placeholder="Your email (for your receipt and sign-in)" autocomplete="email">
-  <label class="tick" id="bnConsentL"><input type="checkbox" id="bnConsent"> Send me job-hunting tips and offers. Unsubscribe any time.</label>
-  <div class="err" id="bnErr"></div>
-  <p class="small">One-off payment by card through Stripe. No subscription. UK only. Not happy? We refund within 14 days if you haven't used any.</p>
-</section>
 
 <section id="needEmail" class="card dark" hidden>
   <h2>Get 2 more free scores today</h2>
@@ -153,23 +95,17 @@ Sam Taylor</div>
 
   <div class="card offer" id="offer">
     <h2 id="offerTitle">Want an application that fits this job?</h2>
-    <p>Job Coach rewrites your CV around this advert using only what's true, then writes the rest of the application for you.</p>
-    <ul class="get">
-      <li><b>Tailored CV</b> as a Word file, ready to send</li>
-      <li><b>Cover letter</b> for this job, under 200 words</li>
-      <li><b>Email to the hiring manager</b>, and how to find them</li>
-      <li><b>Interview prep:</b> 5 likely questions with answers from your CV</li>
-    </ul>
+    <div class="chips"><span>📄 Tailored CV</span><span>✍️ Cover letter</span><span>📧 Manager email</span><span>🎤 Interview prep</span></div>
     <div id="haveCredits" hidden><button class="big" id="tailorGo">Tailor my application</button><p class="small" id="creditsNote"></p></div>
     <div id="buyBox">
       <div class="plans">
-        <button class="plan" data-plan="pack" data-email="buyEmail" data-consent="buyConsent" data-err="buyErr"><b>£4.99</b><span>10 tailored applications</span><em>Use any time in the next 12 months</em></button>
-        <button class="plan" data-plan="pass" data-email="buyEmail" data-consent="buyConsent" data-err="buyErr"><b>£7.99</b><span>30-day pass</span><em>Up to 45 applications, 5 a day</em></button>
+        <button class="plan" data-plan="pack" data-email="buyEmail" data-consent="buyConsent" data-err="buyErr"><b>£4.99</b><span>10 jobs</span><em>Use within 12 months</em></button>
+        <button class="plan" data-plan="pass" data-email="buyEmail" data-consent="buyConsent" data-err="buyErr"><b>£7.99</b><span>30-day pass</span><em>Up to 45 jobs, 5 a day</em></button>
       </div>
       <input type="email" id="buyEmail" placeholder="Your email (for your receipt and sign-in)" autocomplete="email" hidden>
       <label class="tick" id="buyConsentL" hidden><input type="checkbox" id="buyConsent"> Send me job-hunting tips and offers. Unsubscribe any time.</label>
       <div class="err" id="buyErr"></div>
-      <p class="small">One-off payment by card through Stripe. No subscription. UK only. Not happy? We refund within 14 days if you haven't used any.</p>
+      <p class="small">One-off payment. No subscription. 14-day refund if unused.</p>
       <p class="small"><a href="#" id="codeLink">Got a founding tester code?</a></p>
       <form id="codeForm" class="inline" hidden><input id="code" placeholder="Your code" autocomplete="off"><button>Use code</button></form><div class="err" id="codeErr"></div>
     </div>
@@ -203,43 +139,79 @@ Sam Taylor</div>
   <p id="siOk" hidden>✓ Check your inbox (and spam folder). The link works for 30 minutes.</p>
 </section>
 
+<section class="card" id="sample">
+  <h2>What you get for each job</h2>
+  <p class="small">Tap each one to see an example (made-up CV, customer service job).</p>
+  <div class="tabs" role="tablist">
+    <button class="tab on" role="tab" data-tab="sCv"><span>📄</span>Tailored CV</button>
+    <button class="tab" role="tab" data-tab="sCover"><span>✍️</span>Cover letter</button>
+    <button class="tab" role="tab" data-tab="sEmail"><span>📧</span>Manager email</button>
+    <button class="tab" role="tab" data-tab="sPrep"><span>🎤</span>Interview prep</button>
+  </div>
+  <div class="pane" id="sCv">
+    <img src="/jobs/sample-tailored-cv.jpg" alt="Example: a generic CV next to the same CV tailored by Job Coach. The tailored version matches 9 of the advert's 10 requirements, up from a score of 6." width="1200" height="902" loading="lazy" style="width:100%;height:auto;border-radius:12px">
+    <p class="small">Same facts, rewritten in the advert's words. Downloads as a Word file.</p>
+  </div>
+  <div class="pane" id="sCover" hidden>
+    <div class="copyBox">Dear Hiring Manager,
+
+I'd like to apply for the Customer Service Advisor role. For three years I've handled billing and meter reading queries for an energy supplier, so I know what your customers ask.
+
+I take around 60 calls a day, meet my quality targets and log every case in Salesforce.
+
+I'd welcome a chat about joining your team.
+
+Sam Taylor</div>
+    <p class="small">Short, specific, and only uses what's on your CV.</p>
+  </div>
+  <div class="pane" id="sEmail" hidden>
+    <p><b>Send to:</b> the Customer Service Team Leader (we tell you how to find them on LinkedIn).</p>
+    <div class="copyBox"><b>Subject:</b> Customer Service Advisor application
+
+Hi [ADD: name],
+
+I've just applied. I've spent three years on billing queries at another energy supplier. Could we have a quick 10-minute chat?
+
+Thanks, Sam</div>
+  </div>
+  <div class="pane" id="sPrep" hidden>
+    <div class="iq"><b>"Tell me about an upset customer."</b><div class="why">They ask because the advert wants complaints handling.</div><div>Use a billing complaint from your current job: the problem, how you stayed calm, the result.</div></div>
+    <p class="small">You get 5 likely questions with answers from your CV, plus 2 to ask them.</p>
+  </div>
+</section>
+
+<section class="card" id="buyNow">
+  <h2>Get the full application</h2>
+  <div class="plans">
+    <button class="plan" data-plan="pack" data-email="bnEmail" data-consent="bnConsent" data-err="bnErr"><b>£4.99</b><span>10 jobs</span><em>Use within 12 months</em></button>
+    <button class="plan" data-plan="pass" data-email="bnEmail" data-consent="bnConsent" data-err="bnErr"><b>£7.99</b><span>30-day pass</span><em>Up to 45 jobs, 5 a day</em></button>
+  </div>
+  <input type="email" id="bnEmail" placeholder="Your email" autocomplete="email">
+  <label class="tick" id="bnConsentL"><input type="checkbox" id="bnConsent"> Send me job tips and offers</label>
+  <div class="err" id="bnErr"></div>
+  <p class="small">One-off payment. No subscription. 14-day refund if unused.</p>
+</section>
+
 <section class="info">
   <h2>How it works</h2>
-  <ol class="how">
-    <li><b>Add your CV and a job.</b> A link to the advert or the advert text both work.</li>
-    <li><b>Get your score out of 10.</b> See which of the job's main requirements your CV shows, and which it doesn't.</li>
-    <li><b>Decide.</b> Skip the poor fits. For the good ones, get a tailored CV, cover letter and interview prep.</li>
-  </ol>
-
-  <h2>What's free and what's paid</h2>
-  <table class="cmp">
-    <tr><th></th><th>Free</th><th>Tailored</th></tr>
-    <tr><td>Match score out of 10</td><td>✓</td><td>✓</td></tr>
-    <tr><td>Requirements checklist and gaps</td><td>✓</td><td>✓</td></tr>
-    <tr><td>Tailored CV (Word)</td><td></td><td>✓</td></tr>
-    <tr><td>Cover letter</td><td></td><td>✓</td></tr>
-    <tr><td>Hiring manager email</td><td></td><td>✓</td></tr>
-    <tr><td>Interview prep</td><td></td><td>✓</td></tr>
-    <tr><td>Price</td><td>3 scores a day, always free</td><td>£4.99 for 10, or £7.99 for a 30-day pass</td></tr>
-  </table>
-
-  <div id="compare" hidden>
-    <h2>Plain AI chat or Job Coach?</h2>
-    <p>We gave the same sample CV and the same real UK job to a plain AI chat and to Job Coach. Here's what came back.</p>
-    <div id="compareRows"></div>
+  <div class="steps3">
+    <div><b>1</b><span>Add your CV and a job</span></div>
+    <div><b>2</b><span>Get a score out of 10</span></div>
+    <div><b>3</b><span>Apply with a CV that fits</span></div>
   </div>
 
+  <div id="compare" hidden><h2>Plain AI chat or Job Coach?</h2><div id="compareRows"></div></div>
+
   <h2>Questions</h2>
-  <details><summary>Is my CV stored?</summary><p>No. Your CV is read in memory to give you a result, then thrown away. We never save it and it never goes into our logs. We keep your email (if you give it), your credits and how many checks you've used.</p></details>
-  <details><summary>What's free?</summary><p>Scores are free. Your first one needs no sign-up, and with your email you get 3 a day, every day. Tailored applications are £4.99 for 10, or £7.99 for a 30-day pass.</p></details>
-  <details><summary>Isn't this just ChatGPT?</summary><p>It uses AI, but you don't have to write prompts, set anything up or check it hasn't made things up. It scores against the advert's actual requirements, never invents experience, marks any gaps for you to fill and gives you a Word CV ready to send.</p></details>
-  <details><summary>Will it make things up on my CV?</summary><p>No. It only uses what's in your CV. Where a number or detail would help, it leaves a note in [square brackets] for you to fill in or delete.</p></details>
-  <details><summary>Some job links don't work. Why?</summary><p>A few sites block tools like ours from reading their adverts. If that happens, open the advert, copy all the text and paste it in the box instead.</p></details>
-  <details><summary>Can I get a refund?</summary><p>Yes, within 14 days if you haven't used any tailored applications. If something didn't work, email support@hwkholdings.com and we'll put it right. Read the <a href="/jobs/refunds/">refund policy</a>.</p></details>
+  <details><summary>Is my CV stored?</summary><p>No. It's read to give you a result, then thrown away.</p></details>
+  <details><summary>What's free?</summary><p>Scores. One with no sign-up, then 3 a day with your email.</p></details>
+  <details><summary>Will it make things up?</summary><p>No. It only uses your CV and marks gaps like [ADD: number] for you to fill.</p></details>
+  <details><summary>A job link didn't work</summary><p>Some sites block us. Copy the advert text and paste it instead.</p></details>
+  <details><summary>Refunds?</summary><p>Full refund within 14 days if you haven't used any. <a href="/jobs/refunds/">Refund policy</a>.</p></details>
 
   <div class="card dark" id="weekly">
     <h2>Coming soon: Weekly Jobs</h2>
-    <p>A short email each week with UK jobs that match your CV, already scored. Join the waitlist and we'll tell you when it's ready.</p>
+    <p>Jobs that match your CV, scored, in one email a week.</p>
     <form id="wlForm" class="inline"><input type="email" id="wlEmail" placeholder="you@example.com" required autocomplete="email"><button>Join the waitlist</button></form>
     <div class="err" id="wlErr"></div><p id="wlOk" hidden>✓ You're on the list.</p>
   </div>
