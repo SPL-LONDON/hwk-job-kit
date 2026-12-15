@@ -251,6 +251,24 @@
     });
   }
 
+  // Tester links: hwkholdings.com/jobs/?code=XXXX. Kept on this device until it's used.
+  async function handleCode() {
+    let code = null;
+    try { const q = new URLSearchParams(location.search).get("code"); if (q) { localStorage.setItem("jc_code", q.trim()); history.replaceState(null, "", location.pathname); } code = localStorage.getItem("jc_code"); } catch (_) {}
+    if (!code) return;
+    const b = $("codeBanner");
+    if (!me.signedIn) {
+      b.innerHTML = "🎁 <b>You've got free access to HWK Job Coach.</b> Add your email below and tap the link we send you. Your access switches on as soon as you're signed in.";
+      show("codeBanner"); b.after($("signin")); show("signin"); $("siErr").textContent = "";
+      return;
+    }
+    const r = await api("redeem", { code });
+    try { localStorage.removeItem("jc_code"); } catch (_) {}
+    b.innerHTML = r.ok ? "✓ <b>Your free access is on:</b> 30 days of tailored applications. Add your CV and a job to start." : esc(r.d.error || "That code didn't work.");
+    show("codeBanner");
+    if (r.ok) refreshMe();
+  }
+
   function restore() {
     try {
       const t = sessionStorage.getItem("jc_cv");
@@ -304,7 +322,7 @@
       await api("delete", {}); location.reload();
     });
     restore();
-    refreshMe();
+    refreshMe().then(handleCode);
     ping("jc_view");
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();

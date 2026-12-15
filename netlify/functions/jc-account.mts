@@ -167,7 +167,7 @@ export default async (req: Request, ctx: Context) => {
     if (!eh) return reply({ needLogin: true, error: "Sign in first, then add your code." }, 401);
     const code = String(b.code ?? "").trim().toUpperCase();
     const want = env("JC_TESTER_CODE").toUpperCase();
-    if (!want || !safeEqual(code, want) || Date.now() > Date.parse(env("JC_TESTER_UNTIL", "2027-01-01T00:00:00Z"))) {
+    if (!want || !safeEqual(code, want) || Date.now() > Date.parse(env("JC_TESTER_UNTIL", "2027-02-01T00:00:00Z"))) {
       await throttle(`bad-${ip}`, 999);
       return reply({ error: "That code isn't valid." }, 400);
     }
