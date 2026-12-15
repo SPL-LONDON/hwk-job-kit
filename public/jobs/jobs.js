@@ -292,6 +292,10 @@
     $("cvPaste").addEventListener("input", () => { const t = $("cvPaste").value.trim(); if (t.split(/\s+/).length >= 120) { cvText = t; try { sessionStorage.setItem("jc_cv", t); sessionStorage.setItem("jc_cvn", "pasted CV"); } catch (_) {} } });
     $("go").addEventListener("click", score);
     $("again").addEventListener("click", () => { $("jobUrl").value = ""; $("jobPaste").value = ""; show("result", false); $("tool").scrollIntoView({ behavior: "smooth" }); $("jobUrl").focus(); });
+    document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("on", x === t));
+      document.querySelectorAll(".pane").forEach((p) => { p.hidden = p.id !== t.dataset.tab; });
+    }));
     $("tailorGo").addEventListener("click", tailor);
     $("dlCv").addEventListener("click", downloadCv);
     document.querySelectorAll(".plan").forEach((b) => b.addEventListener("click", () => buy(b.dataset.plan, b.dataset.email, b.dataset.consent, b.dataset.err)));

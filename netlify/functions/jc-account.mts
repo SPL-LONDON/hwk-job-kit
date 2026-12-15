@@ -175,7 +175,7 @@ export default async (req: Request, ctx: Context) => {
     if (!u) return reply({ needLogin: true, error: "Please sign in again." }, 401);
     if (u.tester) return reply({ ok: true, already: true });
     const n = Number((await jc().get("tester/count")) ?? 0);
-    if (n >= Number(env("JC_TESTER_MAX", "30"))) return reply({ error: "All founding tester places have gone. Thank you for your interest." }, 410);
+    if (n >= Number(env("JC_TESTER_MAX", "10"))) return reply({ error: "All founding tester places have gone. Thank you for your interest." }, 410);
     await jc().set("tester/count", String(n + 1));
     u.tester = true;
     u.passUntil = new Date(Date.now() + PASS_DAYS * 864e5).toISOString();
