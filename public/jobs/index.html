@@ -100,7 +100,7 @@
     <div id="buyBox">
       <div class="plans">
         <button class="plan" data-plan="pack" data-email="buyEmail" data-consent="buyConsent" data-err="buyErr"><b>£4.99</b><span>10 jobs</span><em>Use within 12 months</em></button>
-        <button class="plan" data-plan="pass" data-email="buyEmail" data-consent="buyConsent" data-err="buyErr"><b>£7.99</b><span>30-day pass</span><em>Up to 45 jobs, 5 a day</em></button>
+        <button class="plan" data-plan="pass" data-email="buyEmail" data-consent="buyConsent" data-err="buyErr"><b>£7.99</b><span>30-day pass</span><em>45 jobs in total, max 5 a day</em></button>
       </div>
       <input type="email" id="buyEmail" placeholder="Your email (for your receipt and sign-in)" autocomplete="email" hidden>
       <label class="tick" id="buyConsentL" hidden><input type="checkbox" id="buyConsent"> Send me job-hunting tips and offers. Unsubscribe any time.</label>
@@ -184,10 +184,10 @@ Thanks, Sam</div>
   <h2>Get the full application</h2>
   <div class="plans">
     <button class="plan" data-plan="pack" data-email="bnEmail" data-consent="bnConsent" data-err="bnErr"><b>£4.99</b><span>10 jobs</span><em>Use within 12 months</em></button>
-    <button class="plan" data-plan="pass" data-email="bnEmail" data-consent="bnConsent" data-err="bnErr"><b>£7.99</b><span>30-day pass</span><em>Up to 45 jobs, 5 a day</em></button>
+    <button class="plan" data-plan="pass" data-email="bnEmail" data-consent="bnConsent" data-err="bnErr"><b>£7.99</b><span>30-day pass</span><em>45 jobs in total, max 5 a day</em></button>
   </div>
   <input type="email" id="bnEmail" placeholder="Your email" autocomplete="email">
-  <label class="tick" id="bnConsentL"><input type="checkbox" id="bnConsent"> Send me job tips and offers</label>
+  <label class="tick" id="bnConsentL"><input type="checkbox" id="bnConsent"> Send me job tips and offers. Unsubscribe any time.</label>
   <div class="err" id="bnErr"></div>
   <p class="small">One-off payment. No subscription. 14-day refund if unused.</p>
 </section>
@@ -219,7 +219,7 @@ Thanks, Sam</div>
 </main>
 
 <footer>
-  <p><a href="/jobs/privacy/">Privacy</a> · <a href="/jobs/terms/">Terms</a> · <a href="/jobs/refunds/">Refunds</a> · <a href="mailto:support@hwkholdings.com">support@hwkholdings.com</a> · <a href="#" id="delLink" hidden>Delete my account</a> · <a href="#" id="soLink" hidden>Sign out</a></p>
+  <p><a href="/jobs/privacy/">Privacy</a> · <a href="/jobs/terms/">Terms</a> · <a href="/jobs/refunds/">Refunds</a> · <a href="mailto:support@hwkholdings.com">support@hwkholdings.com</a><span id="acctLinks" hidden> · <a href="#" id="delLink">Delete my account</a> · <a href="#" id="soLink">Sign out</a></span></p>
   <p>HWK Job Coach is a product of HWK Holdings Ltd, registered in England and Wales, company no. 15492985. Registered office: 128 City Road, London, EC1V 2NX. ICO registration ZC320914.</p>
 </footer>
 <script src="/jobs/docx.js"></script>

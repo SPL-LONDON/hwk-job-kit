@@ -85,11 +85,11 @@
       if (me.pass) bits.push(`pass: ${me.pass.left} left`);
       else if (me.credits) bits.push(`${me.credits} tailored left`);
       a.innerHTML = `${esc(me.email)}<br><span class="small">${bits.join(" · ")}</span>`;
-      show("soLink"); show("delLink");
+      show("acctLinks");
     } else {
       a.innerHTML = `<a href="#signin" id="signinLink">Sign in</a>`;
       $("signinLink").addEventListener("click", (e) => { e.preventDefault(); show("signin"); $("signin").scrollIntoView({ behavior: "smooth" }); });
-      show("soLink", false); show("delLink", false);
+      show("acctLinks", false);
     }
     offerState();
   }
